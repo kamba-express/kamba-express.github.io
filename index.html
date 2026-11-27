@@ -139,6 +139,9 @@ header .av{padding:0;background:none}header .av .avt{width:38px;height:38px;bord
 .faq summary{font-weight:700;cursor:pointer}.faq p{margin:8px 0 0;color:var(--mut)}
 .parc{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px}.pr{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px;text-align:center}
 .trial.warn{background:#FFD3C7}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:10px}.seg button{flex:1;border:0;background:none;padding:10px;border-radius:11px;font-weight:700;color:var(--mut)}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#FFD02E,#FF9F1C);border-radius:99px;transition:width .6s}
+.legal{text-align:center;font-size:13px;color:var(--mut)}.legal span{text-decoration:underline;cursor:pointer}.nivel{border-left:6px solid #FFD02E}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -168,7 +171,7 @@ let SESS=null,SNAP={users:{},products:{},orders:{},track:{}},seq=0,busy=0;
 D={users:[],products:[],orders:[],track:{},sub:{},pags:[],revs:[],convites:[]};
 const load=()=>{};
 const me=()=>D.users.find(u=>u.id===SESS);
-const toU=r=>({id:r.id,nome:r.nome,role:r.role,tel:r.tel||'',empId:r.emp_id,taxa:r.taxa,aberta:r.aberta,criado:Date.parse(r.created_at),aprovada:r.aprovada,status:r.status,foto:r.foto,bio:r.bio,lat:r.lat,lng:r.lng,pontos:r.pontos||0});
+const toU=r=>({id:r.id,nome:r.nome,role:r.role,tel:r.tel||'',empId:r.emp_id,taxa:r.taxa,aberta:r.aberta,criado:Date.parse(r.created_at),aprovada:r.aprovada,motivo:r.motivo_recusa,nomeCom:r.nome_comercial,nif:r.nif,categoria:r.categoria,provincia:r.provincia,municipio:r.municipio,morada:r.morada,horario:r.horario,docPath:r.documento_path,status:r.status,foto:r.foto,bio:r.bio,lat:r.lat,lng:r.lng,pontos:r.pontos||0});
 const fromU=u=>({id:u.id,nome:u.nome,role:u.role,tel:u.tel||null,emp_id:u.empId||null,taxa:u.taxa||0,aberta:u.aberta!==false,status:u.status||'indisponivel',foto:u.foto||null,bio:u.bio||null,lat:u.lat==null?null:u.lat,lng:u.lng==null?null:u.lng});
 const toP=r=>({id:r.id,empId:r.emp_id,nome:r.nome,preco:r.preco,img:r.img,descr:r.descr});
 const fromP=p=>({id:p.id,emp_id:p.empId,nome:p.nome,preco:p.preco,img:p.img||null,descr:p.descr||null});
@@ -180,14 +183,14 @@ function snap(){SNAP={users:{},products:{},orders:{},track:{}};
 async function pull(){
   if(busy)return;const my=seq,q=t=>sb.from(t).select('*');
   try{
-    const[pr,pd,sa]=await Promise.all([q('profiles'),q('products'),q('assinaturas')]);let od={data:[]},tr={data:[]},ms={data:[]},pg={data:[]},rr={data:[]},cv={data:[]};
-    if(SESS)[od,tr,ms,pg,rr,cv]=await Promise.all([q('orders'),q('tracking'),q('messages').order('created_at'),q('pagamentos'),q('reviews'),q('convites')]);
+    const[pr,pd,sa]=await Promise.all([q('profiles'),q('products'),q('assinaturas')]);let od={data:[]},tr={data:[]},ms={data:[]},pg={data:[]},rr={data:[]},cv={data:[]},cu={data:[]},cuu={data:[]};
+    if(SESS)[od,tr,ms,pg,rr,cv,cu,cuu]=await Promise.all([q('orders'),q('tracking'),q('messages').order('created_at'),q('pagamentos'),q('reviews'),q('convites'),q('cupoes'),q('cupoes_uso')]);
     if(busy||my!==seq||[pr,pd,od,tr,ms].some(r=>r.error))return;
     const users=pr.data.map(toU),roleOf={};users.forEach(u=>roleOf[u.id]=u.role);
     const orders=od.data.map(toO);ms.data.forEach(m=>{const o=orders.find(x=>x.id===m.order_id);if(o)o.chat.push({de:roleOf[m.de],txt:m.txt,t:Date.parse(m.created_at)})});
     const track={};tr.data.forEach(t=>track[t.order_id]={lat:t.lat,lng:t.lng,t:Date.parse(t.updated_at)});
     const sub={};(sa.data||[]).forEach(a=>sub[a.emp_id]={plano:a.plano,ate:Date.parse(a.ate)});
-    D={users,products:pd.data.map(toP),orders,track,sub,pags:pg.data||[],revs:rr.data||[],convites:cv.data||[]};notifs();snap();refresh();
+    D={users,products:pd.data.map(toP),orders,track,sub,pags:pg.data||[],revs:rr.data||[],convites:cv.data||[],cupoes:cu.data||[],cupUso:cuu.data||[]};notifs();snap();refresh();
   }catch(e){}
 }
 function save(){
@@ -233,9 +236,9 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';cl
 /* ---------- Vistas ---------- */
 const WA_NUM='244930329742';  // WhatsApp que recebe os comprovativos
 const PLANOS=[
- {k:'basico',n:'Básico',t:'1 mês',p:5000,vip:'selo ⭐ Parceira na lista de empresas',f:['Loja e catálogo de produtos','Pedidos com local no mapa','Motoboy em tempo real','Link da loja para o WhatsApp']},
- {k:'pro',n:'Pro',t:'6 meses',p:29000,vip:'🔥 Destaque no topo da lista e à frente nas pesquisas',m:Math.round(29000/6),tag:'Mais escolhido',f:['Tudo do Básico','Vários motoboys na equipa','Resumo do dia e faturação','Avaliações dos clientes']},
- {k:'premium',n:'Premium',t:'1 ano',p:52000,vip:'selo 👑 Verificada + suporte prioritário no WhatsApp',m:Math.round(52000/12),tag:'Melhor preço',f:['Tudo do Pro','Destaque na lista de empresas','Suporte prioritário','Preço fixo durante 1 ano']}];
+ {k:'basico',n:'Básico',t:'1 mês',p:5000,vip:'selo ⭐ Parceira + 5 pts de nível por entrega',f:['Loja e catálogo de produtos','Pedidos com local no mapa','Motoboy em tempo real','Link da loja para o WhatsApp']},
+ {k:'pro',n:'Pro',t:'6 meses',p:29000,vip:'🔥 Destaque no topo da lista + 8 pts de nível por entrega',m:Math.round(29000/6),tag:'Mais escolhido',f:['Tudo do Básico','Vários motoboys na equipa','Resumo do dia e faturação','Avaliações dos clientes']},
+ {k:'premium',n:'Premium',t:'1 ano',p:52000,vip:'👑 Verificada + 10 pts de nível por entrega + suporte prioritário (resposta em até 2 h)',m:Math.round(52000/12),tag:'Melhor preço',f:['Tudo do Pro','Destaque na lista de empresas','Suporte prioritário','Preço fixo durante 1 ano']}];
 const planosHtml=c=>(c?`<div class="trial">🎁 <b>7 dias grátis</b> para experimentar, sem compromisso.</div>`:'')+PLANOS.map(p=>`<div class="plan ${p.k}">${p.tag?`<span class="ribbon">${p.tag}</span>`:''}<div class="row"><div><b>${p.n}</b><small>${p.t}</small></div><div class="price">${kz(p.p)}</div></div>${p.m?`<small>≈ ${kz(p.m)} por mês</small>`:''}<ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="vipb">👑 Bónus VIP: ${p.vip}</div>${c?'':`<button class="pri ${p.k==='pro'?'sun':''}" data-a="plano" data-v="${p.k}">Escolher ${p.n}</button>`}</div>`).join('');
 const trialHtml=u=>{const d=Math.ceil(7-(Date.now()-(u.criado||Date.now()))/864e5);
   return d>0?`<div class="trial">🎁 Teste grátis: faltam <b>${d} ${d===1?'dia':'dias'}</b>. Vê os planos no separador Planos.</div>`:`<div class="trial">O teste grátis terminou. Escolhe um plano no separador <b>Planos</b> para continuar.</div>`};
@@ -288,7 +291,7 @@ const nConv=u=>(D.convites||[]).filter(c=>c.de===u.id).length;
 const logo=(z)=>`<svg width="${z||64}" height="${z||64}" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#FFB200"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M32 10c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16z" fill="#0F1512"/><circle cx="32" cy="26" r="9" fill="#FFD02E"/><path d="M29 21l8 5-8 5z" fill="#0F1512"/><path d="M6 46h10M3 53h14" stroke="#0F1512" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>`;
 const logoMini=()=>`<div class="lg">${logo(34)}<span class="wm">Kamba<b>Express</b></span></div>`;
 const avatar=u=>u.foto?`<img class="avt" src="${esc(u.foto)}" alt="">`:`<span class="avt">${esc(((u.nome||'?').trim()[0]||'?').toUpperCase())}</span>`;
-const perfilHtml=u=>`<div class="card pf"><label class="avbig">${avatar(u)}<span class="cam">📷</span><input id="fp" type="file" accept="image/*" hidden></label><h2 style="margin:10px 0 0">${esc(u.nome)}</h2><small>${({empresa:'Empresa',motoboy:'Motoboy',admin:'Administrador'})[u.role]||'Cliente'} · ${esc(SESSEMAIL)}</small><small>⭐ ${u.pontos||0} pontos de recompensa</small>${badge(u.id)?`<div>${badge(u.id)}</div>`:''}</div>
+const perfilHtml=u=>`<div class="card pf"><label class="avbig">${avatar(u)}<span class="cam">📷</span><input id="fp" type="file" accept="image/*" hidden></label><h2 style="margin:10px 0 0">${esc(u.nome)}</h2><small>${({empresa:'Empresa',motoboy:'Motoboy',admin:'Administrador'})[u.role]||'Cliente'} · ${esc(SESSEMAIL)}</small><small>⭐ ${u.pontos||0} pontos de recompensa</small>${badge(u.id)?`<div>${badge(u.id)}</div>`:''}${cardNivel(u)}</div>
 <div class="card"><b>Os meus dados</b><input id="pn2" value="${esc(u.nome)}" placeholder="Nome"><input id="pt2" type="tel" value="${esc(u.tel||'')}" placeholder="Telefone (9 dígitos)">${u.role==='empresa'?`<input id="pb" value="${esc(u.bio||'')}" placeholder="Sobre a empresa (opcional)"><button class="ghost" data-a="locEmp" style="margin:0 0 10px">📍 ${u.lat!=null?'Atualizar':'Marcar'} a localização da loja (estou aqui)</button>`:''}<button class="pri sun" data-a="guardarPerfil">Guardar</button></div>
 <div class="card"><b>Convidar amigos 🎁</b><small>Cada amigo que criar conta dá-te 10 pontos${u.role==='empresa'?' e +7 dias grátis':''}. O teu código: <b>${meuCod(u)}</b> · ${nConv(u)} convidado(s)</small><button class="pri" data-a="convidar" style="margin-top:8px">Convidar pelo WhatsApp</button></div>
 ${contactosHtml()}<button class="ghost" data-a="go" data-v="termos">📄 Termos e privacidade</button><button class="ghost" data-a="sair">Sair da conta</button>`;
@@ -324,7 +327,6 @@ const statusPlano=u=>{const a=(D.sub||{})[u.id],agora=Date.now(),R=' <button cla
   const d=Math.ceil(7-(agora-(u.criado||agora))/864e5);
   if(d>0)return `<div class="trial ${d<=2?'warn':''}">🎁 Teste grátis: faltam <b>${d} ${d===1?'dia':'dias'}</b>.${R}Ver planos</button></div>`;
   return `<div class="trial lock">🔒 Loja oculta: o teste e o plano terminaram. Os clientes já não te encontram nem fazem pedidos.${R}Escolher plano</button></div>`};
-const empresasPend=()=>{const pe=D.users.filter(x=>x.role==='empresa'&&x.aprovada===false);return `<h2>Empresas por aprovar (${pe.length})</h2>`+(pe.length?pe.map(e=>`<div class="card"><b>${esc(e.nome)}</b><small>${esc(e.tel||'sem telefone')}</small><div class="row" style="gap:8px;margin-top:8px"><button class="pri sun" data-a="aprovarEmp" data-id="${e.id}">Aprovar</button></div></div>`).join(''):'<p class="empty">Sem empresas por aprovar.</p>')};
 const termosBody=()=>`<div class="card"><h2 style="margin:0 0 4px">Termos de uso e política de privacidade</h2><small>Versão de 27/11/2026 · documento provisório, a rever por advogado antes do lançamento público</small></div>
 <div class="card"><b>1. O serviço</b><p>O Kamba Express liga clientes, empresas e motoboys para entregas com localização em tempo real. A Kamba Express não vende os produtos: a responsabilidade pelos produtos, preços e disponibilidade é da empresa.</p></div>
 <div class="card"><b>2. Contas</b><p>Deves dar dados verdadeiros e manter a senha em segredo. As empresas são aprovadas antes de aparecerem aos clientes. Podemos suspender contas que violem estes termos.</p></div>
@@ -339,6 +341,92 @@ const termosBody=()=>`<div class="card"><h2 style="margin:0 0 4px">Termos de uso
 <div class="card"><b>11. Alterações e lei aplicável</b><p>Podemos atualizar estes termos e avisamos na aplicação. Aplica-se a lei angolana. Litígios são submetidos aos tribunais de Luanda.</p></div>
 <div class="card"><b>12. Contactos</b><p>kamba.express.fast@gmail.com · 940 150 527</p></div>`;
 const termosView=()=>`<div class="auth"><button class="ghost" data-a="go" data-v="home">← Voltar</button>${termosBody()}</div>`;
+let regRole='cliente',RF={},DOCF=null;
+const PROVINCIAS=['Bengo','Benguela','Bié','Cabinda','Cuando Cubango','Cuanza Norte','Cuanza Sul','Cunene','Huambo','Huíla','Luanda','Lunda Norte','Lunda Sul','Malanje','Moxico','Namibe','Uíge','Zaire'];
+const CATEGORIAS=['Restaurante / comida','Eletrodomésticos','Farmácia','Supermercado','Moda e bijuteria','Eletrónica','Casa e construção','Outros'];
+const NIVEIS_APP=[{n:1,min:0,nome:'Bronze',ben:'Conta inicial'},{n:2,min:100,nome:'Prata',ben:'Selo Prata no perfil'},{n:3,min:300,nome:'Ouro',ben:'Selo Ouro e prioridade no suporte'},{n:4,min:700,nome:'Platina',ben:'Selo Platina e acesso antecipado a novidades'},{n:5,min:1500,nome:'Diamante',ben:'Selo Diamante e prioridade máxima'}];
+const nivelInfo=pts=>{const p=Number(pts)||0;let cur=NIVEIS_APP[0],idx=0;NIVEIS_APP.forEach((x,k)=>{if(p>=x.min){cur=x;idx=k}});const nx=NIVEIS_APP[idx+1];const pct=nx?Math.round((p-cur.min)*100/(nx.min-cur.min)):100;return {...cur,pts:p,prox:nx,pct}};
+const cardNivel=u=>{const L=nivelInfo(u.pontos);return `<div class="card nivel"><div class="row"><b>Nível ${L.n} · ${L.nome}</b><span class="tag">${L.pts} pts</span></div><div class="bar"><i style="width:${L.pct}%"></i></div><small>${L.prox?`Faltam ${L.prox.min-L.pts} pontos para ${L.prox.nome} (nível ${L.prox.n}).`:'Nível máximo alcançado 🏆'}</small><small><b>Benefício:</b> ${L.ben}</small></div>`};
+const validaEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const validaSenha=p=>p.length>=8&&/[A-Za-z]/.test(p)&&/\d/.test(p);
+const validaTel=t=>/^9\d{8}$/.test(dig(t));
+const validaNIF=t=>/^\d{10}$/.test(dig(t));
+const colherRF=()=>{const g=i=>($('#'+i)||{}).value||'';return {nome:g('nome'),tel:g('tel'),email:g('email'),ncom:g('ncom'),nif:g('nif'),cat:g('cat'),prov:g('prov'),mun:g('mun'),mor:g('mor'),hor:g('hor')}};
+const regHtml=()=>{const emp=regRole==='empresa',p=RF||{};
+ return `<div class="seg"><button class="${emp?'':'on'}" data-a="rolePick" data-v="cliente">Sou cliente</button><button class="${emp?'on':''}" data-a="rolePick" data-v="empresa">Sou empresa</button></div>
+<input id="nome" placeholder="${emp?'Nome do responsável':'Nome completo (nome e apelido)'}" value="${esc(p.nome||'')}">
+${emp?`<input id="ncom" placeholder="Nome comercial da empresa" value="${esc(p.ncom||'')}"><input id="nif" inputmode="numeric" maxlength="10" placeholder="NIF (10 dígitos)" value="${esc(p.nif||'')}"><select id="cat"><option value="">Categoria da empresa</option>${CATEGORIAS.map(c=>`<option ${p.cat===c?'selected':''}>${c}</option>`).join('')}</select><select id="prov"><option value="">Província</option>${PROVINCIAS.map(c=>`<option ${p.prov===c?'selected':''}>${c}</option>`).join('')}</select><input id="mun" placeholder="Município" value="${esc(p.mun||'')}"><input id="mor" placeholder="Morada completa (bairro, rua, referência)" value="${esc(p.mor||'')}"><input id="hor" placeholder="Horário de funcionamento (ex: 08:00–20:00)" value="${esc(p.hor||'')}">`:''}
+<input id="tel" type="tel" inputmode="numeric" placeholder="Telefone (9 dígitos, começa por 9)" value="${esc(p.tel||'')}">
+<input id="email" type="email" placeholder="Email" value="${esc(p.email||'')}">
+<input id="senha" type="password" placeholder="Senha (mín. 8, com letras e números)">
+${emp?`<label class="ghost" style="display:block;text-align:center;margin:4px 0 2px">📎 Anexar certidão comercial ou alvará<input id="doc" type="file" accept="image/*,application/pdf" hidden></label><small id="docnm" style="display:block;text-align:center;margin-bottom:10px">${DOCF?'📎 '+esc(DOCF.name):'PDF ou foto, até 5 MB'}</small>`:''}
+<input id="cv" placeholder="Código de convite (opcional)" value="${CONV()}">
+<label class="row" style="gap:8px;justify-content:flex-start;margin:2px 0 10px;font-size:14px"><input id="termos" type="checkbox" style="width:auto;margin:0"> <span>Aceito os <b data-a="go" data-v="termos" style="text-decoration:underline">termos de uso e a política de privacidade</b></span></label>
+<button class="pri" data-a="register">Criar conta ${emp?'de empresa':'de cliente'}</button>`};
+const resgateHtml=()=>`<div class="card"><b>Tens um cupão?</b><small>Cupão de plano grátis ou de sorteio. Põe o código abaixo.</small><div class="row" style="margin-top:8px"><input id="rg" placeholder="Código" style="margin:0"><button class="pri sm" data-a="resgatar">Usar</button></div></div>`;
+const cuponsAdmin=()=>{const cs=(D.cupoes||[]),uso=(D.cupUso||[]);
+ const linhas=cs.slice().reverse().map(c=>{const n=uso.filter(x=>x.codigo===c.codigo).length;
+  const tipo={desconto:'Desconto '+c.percent+'%',plano_gratis:'Plano grátis '+(c.dias||0)+' dias',sorteio:'Sorteio · '+(c.dias||0)+' dias'}[c.tipo]||c.tipo;
+  const venc=c.vencedor?`<small>🏆 Vencedor: <b>${esc(nomeDe(c.vencedor))}</b></small>`:'';
+  const btn=c.tipo==='sorteio'&&!c.vencedor?`<button class="pri sun" data-a="sortear" data-id="${esc(c.codigo)}" style="margin-top:8px">🎲 Sortear entre ${n} empresa(s)</button>`:'';
+  return `<div class="card"><div class="row"><b style="font-family:monospace;font-size:17px">${esc(c.codigo)}</b><span class="tag ${c.ativo?'entregue':'recusado'}">${c.ativo?'Ativo':'Inativo'}</span></div><small>${tipo}${c.plano?' · '+esc(c.plano):''} · usos ${c.usos}${c.max_usos?'/'+c.max_usos:''}${c.empresa_alvo?' · só para '+esc(nomeDe(c.empresa_alvo)):''}${c.ate?' · até '+dmy(Date.parse(c.ate)):''}</small>${c.nome?`<small>${esc(c.nome)}</small>`:''}${venc}${btn}</div>`}).join('');
+ const emps=D.users.filter(x=>x.role==='empresa');
+ return `<h2>Cupões</h2><div class="card"><b>Criar cupão</b>
+  <div class="row" style="gap:8px"><input id="cc" placeholder="Código (ex: SORTEIO01)" style="margin:0"><button class="ghost sm" style="width:auto;margin:0" data-a="gerarCod">Gerar</button></div>
+  <select id="ct"><option value="desconto">Desconto em %</option><option value="plano_gratis">Plano grátis (sem pagar)</option><option value="sorteio">Sorteio (empresas participam)</option></select>
+  <input id="cpc" type="number" inputmode="numeric" placeholder="Percentagem (só desconto, 1 a 100)">
+  <select id="cpl"><option value="basico">Básico</option><option value="pro">Pro</option><option value="premium">Premium</option></select>
+  <input id="cdi" type="number" inputmode="numeric" placeholder="Dias do plano (plano grátis e sorteio)">
+  <input id="cmx" type="number" inputmode="numeric" placeholder="Máximo de usos (vazio = ilimitado)">
+  <input id="cat2" type="date" title="Válido até (vazio = sem data)">
+  <select id="cal"><option value="">Para todas as empresas</option>${emps.map(e=>`<option value="${e.id}">${esc(e.nome)}</option>`).join('')}</select>
+  <input id="cnm" placeholder="Nota interna (ex: Sorteio de Dezembro)">
+  <button class="pri sun" data-a="criarCupao">Criar cupão</button></div>
+ <h3 class="sec">Cupões criados</h3>${linhas||'<p class="empty">Ainda não criaste cupões.</p>'}`};
+const empresasPend=()=>{const pe=D.users.filter(x=>x.role==='empresa'&&x.aprovada===false);
+ return `<h2>Empresas por aprovar (${pe.length})</h2>`+(pe.length?pe.map(e=>`<div class="card"><b>${esc(e.nomeCom||e.nome)}</b><small>NIF ${esc(e.nif||'-')} · ${esc(e.categoria||'-')} · ${esc(e.provincia||'-')}, ${esc(e.municipio||'-')}</small><small>${esc(e.morada||'')}${e.horario?' · '+esc(e.horario):''}</small><small>Responsável: ${esc(e.nome)} · ${esc(e.tel||'')}</small><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${e.docPath?`<button class="ghost sm" style="width:auto;margin:0" data-a="verDoc" data-path="${esc(e.docPath)}">📄 Ver documento</button>`:'<small>Sem documento</small>'}<button class="pri sun sm" style="width:auto" data-a="aprovarEmp" data-id="${e.id}">Aprovar</button><button class="dan" data-a="recusarEmp" data-id="${e.id}">Recusar</button></div></div>`).join(''):'<p class="empty">Sem empresas por aprovar.</p>');};
+const authView=()=>`<div class="auth">${capa()}${LINK()&&E(LINK()).nome?`<div class="card"><b>${esc(E(LINK()).nome)}</b><small>Entra ou cria a tua conta para fazer o pedido.</small></div>`:''}
+<div class="card">${reg?regHtml():`<input id="email" type="email" placeholder="Email"><input id="senha" type="password" placeholder="Senha"><button class="pri" data-a="login">Entrar</button>`}${reg?'':'<button class="ghost" data-a="esqueci">Esqueci a minha senha</button>'}<button class="ghost" data-a="toggleReg">${reg?'Já tenho conta':'Criar conta nova'}</button></div>
+<p class="legal"><span data-a="go" data-v="termos">Termos e privacidade</span> · <span data-a="go" data-v="termos">Licença de utilização</span></p>
+${landing()}<h3 class="sec">Para empresas</h3>${planosHtml(true)}${contactosHtml()}</div>`;
+async function registar2(){
+  const v=id=>(($('#'+id)||{}).value||'').trim();
+  const emp=regRole==='empresa';
+  const nome=v('nome'),tel=dig(v('tel')),email=v('email').toLowerCase(),senha=($('#senha')||{}).value||'',cod=v('cv').toUpperCase();
+  if(!($('#termos')&&$('#termos').checked))return toast('Aceita os termos de uso para criar conta.');
+  if(nome.split(/\s+/).filter(Boolean).length<2)return toast('Escreve o nome completo (nome e apelido).');
+  if(!validaTel(tel))return toast('O telefone tem 9 dígitos e começa por 9.');
+  if(!validaEmail(email))return toast('Email inválido.');
+  if(!validaSenha(senha))return toast('A senha precisa de 8 caracteres, com letras e números.');
+  let ncom='',nif='',cat='',prov='',mun='',mor='',hor='';
+  if(emp){ncom=v('ncom');nif=dig(v('nif'));cat=v('cat');prov=v('prov');mun=v('mun');mor=v('mor');hor=v('hor');
+    if(ncom.length<3)return toast('Escreve o nome comercial da empresa.');
+    if(!validaNIF(nif))return toast('O NIF tem de ter 10 dígitos.');
+    if(!cat)return toast('Escolhe a categoria.');
+    if(!prov)return toast('Escolhe a província.');
+    if(mun.length<2)return toast('Escreve o município.');
+    if(mor.length<10)return toast('Escreve a morada completa (mínimo 10 caracteres).');
+    if(!DOCF)return toast('Anexa a certidão comercial ou o alvará.');
+    if(DOCF.size>5*1024*1024)return toast('O documento tem mais de 5 MB.');}
+  toast('A criar a conta…');
+  const{data,error}=await sb.auth.signUp({email,password:senha});
+  if(error)return toast(erroAuth(error.message));
+  if(!data.session)return toast('A confirmação de email ainda está ligada no Supabase. Desliga em Authentication.');
+  SESS=data.user.id;SESSEMAIL=data.user.email||'';
+  let docPath=null;
+  if(emp){const ext=((DOCF.name.split('.').pop())||'pdf').toLowerCase().replace(/[^a-z0-9]/g,'')||'pdf';
+    docPath=SESS+'/'+Date.now()+'.'+ext;
+    const up=await sb.storage.from('documentos').upload(docPath,DOCF,{contentType:DOCF.type||'application/pdf'});
+    if(up.error){toast('O documento não foi enviado: '+up.error.message);docPath=null}}
+  const row={id:SESS,nome,role:regRole,tel,termos_em:new Date().toISOString()};
+  if(emp)Object.assign(row,{nome_comercial:ncom,nif,categoria:cat,provincia:prov,municipio:mun,morada:mor,horario:hor||null,documento_path:docPath});
+  const r=await sb.from('profiles').insert(row);
+  if(r.error)return toast('Erro ao criar o perfil: '+r.error.message);
+  await pull();
+  if(cod){const de=D.users.find(x=>x.id.slice(0,6).toUpperCase()===cod&&x.id!==SESS);if(de)await sb.from('convites').insert({de:de.id,para:SESS})}
+  DOCF=null;RF={};regRole='cliente';
+  const u=me();if(!u)return toast('Conta criada. Entra com o teu email e senha.');
+  entrar(u)}
 const beneficios=u=>{const a=(D.sub||{})[u.id];
   if(a&&a.ate>Date.now()&&a.plano==='bonus')return '<div class="vipb">🎁 Bónus de convite: 7 dias grátis ativos</div>';
   if(!a||a.ate<=Date.now())return '<div class="card"><small>Sem bónus VIP ativos. Os bónus começam quando o plano é confirmado.</small></div>';
@@ -372,20 +460,21 @@ async function anexar(id,f){toast('A enviar o comprovativo…');const url=await 
   catch(e){toast('Comprovativo enviado ✅ Vamos confirmar em breve.')}
   render();pull()}
 const adminHtml=u=>{const v=V.name,pg=D.pags||[];
+  if(v==='cupoes')return cuponsAdmin();
   if(v==='avalia'){const rs=(D.revs||[]).filter(r=>r.tipo==='plataforma').slice().reverse();return `<h2>Opiniões da plataforma</h2>`+(rs.length?rs.map(r=>`<div class="card"><div class="row"><b>${esc(nomeDe(r.de))}</b><span style="color:#FFB800">${'★'.repeat(r.nota||0)}</span></div><small>${esc(r.texto||'')}</small>${r.falta?`<small><b>Falta:</b> ${esc(r.falta)}</small>`:''}</div>`).join(''):'<p class="empty">Ainda sem opiniões.</p>')}
   if(v==='hist'){const c=r=>D.users.filter(x=>x.role===r).length,pagos=pg.filter(p=>p.estado==='pago');return `<h2>Resumo</h2><div class="stat"><div><b>${c('cliente')}</b><small>clientes</small></div><div><b>${c('empresa')}</b><small>empresas</small></div><div><b>${c('motoboy')}</b><small>motoboys</small></div></div><div class="card"><b>Receita confirmada</b><p style="font-size:26px;margin:6px 0"><b>${kz(pagos.reduce((t,p)=>t+p.valor,0))}</b></p><small>${pagos.length} pagamentos · ${D.orders.length} pedidos</small></div>`}
   const card=p=>{const pl=PLANOS.find(x=>x.k===p.plano)||{},aberto=['pendente','analise'].includes(p.estado);return `<div class="card"><div class="row"><b>${esc(nomeDe(p.emp_id))}</b><span class="tag ${p.estado==='pago'?'entregue':p.estado==='cancelado'?'recusado':'novo'}">${({pendente:'Aguarda',analise:'Em análise',pago:'Pago',cancelado:'Recusado'})[p.estado]}</span></div><small>${pl.n} · ${pl.t} · <b>${kz(p.valor)}</b> · ${esc(p.metodo||'')}${p.cupao?' · cupão '+esc(p.cupao):''}</small><small>Ref: <b>${esc(p.ref)}</b></small>${p.ia?`<small>🤖 ${esc(p.ia.decisao==='pago'?'Aprovado pela IA: ':p.ia.decisao==='cancelado'?'Recusado pela IA: ':'IA pede análise: ')+esc(p.ia.motivo||'')}</small>`:''}${p.comprovativo?`<a class="ghost" target="_blank" href="${esc(p.comprovativo)}">🧾 Ver comprovativo</a>`:'<small>Sem comprovativo ainda.</small>'}${aberto?`<div class="row" style="gap:8px;margin-top:8px"><button class="pri sun" data-a="admConf" data-id="${p.id}">Confirmar</button><button class="dan" data-a="admRec" data-id="${p.id}">Recusar</button></div>`:''}</div>`};
   const pend=pg.filter(p=>['pendente','analise'].includes(p.estado)).slice().reverse(),feitos=pg.filter(p=>!['pendente','analise'].includes(p.estado)).slice().reverse().slice(0,10);
   return empresasPend()+`<h2>Pagamentos</h2>`+(pend.length?pend.map(card).join(''):'<p class="empty">Sem pagamentos pendentes.</p>')+(feitos.length?`<h3 class="sec">Recentes</h3>`+feitos.map(card).join(''):'')};
-const authView=()=>`<div class="auth">${capa()}
+const authViewOld=()=>`<div class="auth">${capa()}
 ${LINK()&&E(LINK()).nome?`<div class="card"><b>${esc(E(LINK()).nome)}</b><small>Entra ou cria a tua conta para fazer o pedido.</small></div>`:''}<div class="card">${reg?`<input id="nome" placeholder="Nome (ou nome da empresa)"><input id="tel" type="tel" placeholder="Telefone (ex: 923 000 000)"><input id="cv" placeholder="Código de convite (opcional)" value="${CONV()}"><label class="row" style="gap:8px;justify-content:flex-start;margin:2px 0 10px;font-size:14px"><input id="termos" type="checkbox" style="width:auto;margin:0"> <span>Aceito os <b data-a="go" data-v="termos" style="text-decoration:underline">termos de uso e a política de privacidade</b></span></label>${LINK()?'<input type="hidden" id="role" value="cliente">':'<select id="role"><option value="cliente">Sou cliente</option><option value="empresa">Sou empresa</option></select>'}`:''}
 <input id="email" type="email" placeholder="Email"><input id="senha" type="password" placeholder="Senha (mínimo 6 caracteres)">
 <button class="pri" data-a="${reg?'register':'login'}">${reg?'Criar conta':'Entrar'}</button>
 <button class="ghost" data-a="toggleReg">${reg?'Já tenho conta':'Criar conta nova'}</button>${reg?'':'<button class="ghost" data-a="esqueci">Esqueci a minha senha</button><button class="ghost" data-a="go" data-v="termos">Termos e privacidade</button>'}</div>${landing()}<h3 class="sec">Para empresas</h3>${planosHtml(true)}${contactosHtml()}
 </div>`;
 
-const IC={home:'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',pedidos:'M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z',produtos:'M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4z',equipa:'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',hist:'M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',planos:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',avalia:'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z',mapa:'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z'};
-const navs={cliente:[['home','Empresas'],['mapa','Mapa'],['pedidos','Meus pedidos']],empresa:[['home','Pedidos'],['produtos','Produtos'],['equipa','Equipa'],['avalia','Avaliações'],['planos','Planos']],motoboy:[['home','Entregas'],['hist','Histórico']],admin:[['home','Pagamentos'],['avalia','Opiniões'],['hist','Resumo']]};
+const IC={cupoes:'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z',home:'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',pedidos:'M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z',produtos:'M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4z',equipa:'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',hist:'M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',planos:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',avalia:'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z',mapa:'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z'};
+const navs={cliente:[['home','Empresas'],['mapa','Mapa'],['pedidos','Meus pedidos']],empresa:[['home','Pedidos'],['produtos','Produtos'],['equipa','Equipa'],['avalia','Avaliações'],['planos','Planos']],motoboy:[['home','Entregas'],['hist','Histórico']],admin:[['home','Pagamentos'],['cupoes','Cupões'],['avalia','Opiniões'],['hist','Resumo']]};
 
 function orderCard(o,u){const chatBtn=['cancelado','recusado'].includes(o.estado)?'':`<button class="ghost" data-a="go" data-v="chat" data-id="${o.id}">💬 Conversa</button>`;
   const its=o.items.map(i=>`${i.q}× ${esc(i.nome)}`).join(', ');
@@ -421,13 +510,13 @@ function body(u){
   }
   if(u.role==='empresa'){
     if(v==='home'){const os=D.orders.filter(o=>o.empId===u.id).reverse();const hoje=os.filter(o=>new Date(o.criado||0).toDateString()===new Date().toDateString());
-      return `<div class="row"><h2>Pedidos</h2><button class="ghost sm" style="width:auto;margin:0" data-a="aberta">${u.aberta===false?'Loja fechada':'Loja aberta'}</button></div>${u.aprovada===false?'<div class="trial warn">⏳ A tua conta está em verificação. Assim que for aprovada, a loja aparece aos clientes.</div>':''}${beneficios(u)}${statusPlano(u)}<div class="card"><b>Link da tua loja</b><small>Envia ao cliente no WhatsApp. Ele cria conta, escolhe os produtos e marca o local.</small><button class="pri sun" style="margin-top:10px" data-a="wa">Enviar por WhatsApp</button><button class="ghost" data-a="copiar">Copiar link</button></div><div class="stat"><div><b>${hoje.length}</b><small>hoje</small></div><div><b>${os.filter(o=>o.estado==='entregue').length}</b><small>entregues</small></div><div><b>${kz(os.filter(o=>o.estado==='entregue').reduce((t,o)=>t+o.total,0))}</b><small>faturado</small></div></div>`+(os.length?os.map(o=>orderCard(o,u)).join(''):'<p class="empty">Sem pedidos por agora. Os novos aparecem aqui sozinhos.</p>')}
+      return `<div class="row"><h2>Pedidos</h2><button class="ghost sm" style="width:auto;margin:0" data-a="aberta">${u.aberta===false?'Loja fechada':'Loja aberta'}</button></div>${u.aprovada===false?(u.motivo?`<div class="trial lock">❌ Cadastro recusado: ${esc(u.motivo)}. Corrige os dados e fala connosco.</div>`:'<div class="trial warn">⏳ A tua conta está em verificação. Assim que for aprovada, a loja aparece aos clientes.</div>'):''}${beneficios(u)}${statusPlano(u)}<div class="card"><b>Link da tua loja</b><small>Envia ao cliente no WhatsApp. Ele cria conta, escolhe os produtos e marca o local.</small><button class="pri sun" style="margin-top:10px" data-a="wa">Enviar por WhatsApp</button><button class="ghost" data-a="copiar">Copiar link</button></div><div class="stat"><div><b>${hoje.length}</b><small>hoje</small></div><div><b>${os.filter(o=>o.estado==='entregue').length}</b><small>entregues</small></div><div><b>${kz(os.filter(o=>o.estado==='entregue').reduce((t,o)=>t+o.total,0))}</b><small>faturado</small></div></div>`+(os.length?os.map(o=>orderCard(o,u)).join(''):'<p class="empty">Sem pedidos por agora. Os novos aparecem aqui sozinhos.</p>')}
     if(v==='produtos'){const ps=D.products.filter(p=>p.empId===u.id);
       return `<h2>Produtos</h2><div class="card"><b>Taxa de entrega (Kz)</b><div class="row" style="margin-top:8px"><input id="tx" type="number" inputmode="numeric" value="${u.taxa||0}" style="margin:0"><button class="pri sm" data-a="taxa">Guardar</button></div></div><div class="card"><input id="pn" placeholder="Nome do produto"><input id="pd" placeholder="Descrição (ingredientes, tamanho…)"><input id="pp" type="number" inputmode="numeric" placeholder="Preço em Kz"><label class="ghost" style="display:block;text-align:center;margin:0 0 10px">📷 Escolher foto<input id="pf" type="file" accept="image/*" hidden></label><small id="pfn"></small><button class="pri" data-a="addProd">Guardar produto</button></div>`+ps.map(p=>`<div class="card row">${pinfo(p)}<button class="dan" data-a="delProd" data-id="${p.id}">Apagar</button></div>`).join('')}
     if(v==='pagar')return pagarHtml(u);
     if(v==='avalia'){const rs=D.revs.filter(r=>r.alvo===u.id&&r.tipo==='empresa');const m=rs.length?(rs.reduce((t,r)=>t+r.nota,0)/rs.length).toFixed(1):'–';
       return `<h2>Avaliações</h2><div class="stat"><div><b>${m}</b><small>média</small></div><div><b>${rs.length}</b><small>avaliações</small></div><div><b>${D.orders.filter(o=>o.empId===u.id&&o.estado==='entregue').length}</b><small>entregas</small></div></div>`+(rs.length?rs.slice().reverse().map(r=>`<div class="card"><div class="row"><b>${esc(nomeDe(r.de))}</b><span style="color:#FFB800">${'★'.repeat(r.nota)}</span></div><small>${esc(r.texto||'')}</small></div>`).join(''):'<p class="empty">Ainda sem avaliações.</p>')+`<h3 class="sec">Opinião sobre a plataforma</h3>${stars('plat','Como avalias o Kamba Express?')}<input id="cp" placeholder="A tua opinião"><input id="cf" placeholder="O que falta na plataforma?"><button class="pri" data-a="enviarPlat">Enviar</button>`}
-    if(v==='planos')return `<h2>Planos</h2>${statusPlano(u)}${(D.pags||[]).filter(p=>['pendente','analise'].includes(p.estado)||(p.estado==='cancelado'&&Date.now()-Date.parse(p.created_at)<2*864e5)).map(pagCard).join('')}${planosHtml(false)}`;
+    if(v==='planos')return `<h2>Planos</h2>${statusPlano(u)}${resgateHtml()}${(D.pags||[]).filter(p=>['pendente','analise'].includes(p.estado)||(p.estado==='cancelado'&&Date.now()-Date.parse(p.created_at)<2*864e5)).map(pagCard).join('')}${planosHtml(false)}`;
     if(v==='equipa'){const ms=D.users.filter(x=>x.role==='motoboy'&&x.empId===u.id);
       return `<h2>Equipa</h2><div id="map" class="map" style="height:46vh;min-height:280px"></div><div class="card"><input id="mn" placeholder="Nome do motoboy"><input id="mt" type="tel" placeholder="Telefone"><input id="me" type="email" placeholder="Email de login"><input id="ms" type="password" placeholder="Senha (mínimo 6)"><button class="pri" data-a="addMoto">Criar motoboy</button></div>`+ms.map(m=>`<div class="card"><div class="row"><b>${esc(m.nome)}</b>${chip(m)}</div><small>${esc(m.tel||'')}</small>${contacto(m.id)}</div>`).join('')}
   }
@@ -520,7 +609,7 @@ function act(a,d){
       D.users.push({id:e,nome:'Pizzaria Kilamba',email:'e@t.com',senha:'123456',role:'empresa'},{id:c,nome:'Cliente Teste',email:'c@t.com',senha:'123456',role:'cliente'},{id:m,nome:'Moto Paulo',email:'m@t.com',senha:'123456',role:'motoboy',empId:e});
       [['Pizza média',4500],['Hambúrguer',2500],['Sumo natural',800]].forEach(p=>D.products.push({id:uid(),empId:e,nome:p[0],preco:p[1]}));
       save();return toast('Contas: e@t.com, c@t.com, m@t.com. Senha: 123456');}
-    case'register':if(!($('#termos')&&$('#termos').checked))return toast('Aceita os termos de uso para criar conta.');return registar(val('nome').trim(),val('email').trim().toLowerCase(),val('senha'),val('tel').trim(),val('role'),val('cv').trim().toUpperCase());
+    case'register':return registar2();
     case'login':return logar(val('email').trim().toLowerCase(),val('senha'));
     case'meutel':{const t=dig(val('mt2'));if(t.length!==9)return toast('Põe um telefone com 9 dígitos.');u.tel=t;save();$('#opt').style.display='none';toast('Telefone guardado.');return render();}
     case'opcoes':return showOpt();
@@ -547,8 +636,8 @@ function act(a,d){
       mailOp({nome:u.nome,tipo:u.role,nota:RV.plat,texto:val('cp').trim(),falta:val('cf').trim()});sb.from('reviews').insert({de:u.id,tipo:'plataforma',nota:RV.plat||null,texto:val('cp').trim()||null,falta:val('cf').trim()||null}).then(x=>{if(x.error)return toast('Erro: '+x.error.message);RV={emp:0,moto:0,plat:0};toast('Obrigado! Vamos ler com atenção. 💛');render()});return;}
     case'disp':u.status=u.status==='disponivel'?'indisponivel':'disponivel';save();return render();
     case'esqueci':{const em=val('email').trim();if(!em)return toast('Escreve o teu email primeiro.');
-      sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]}).then(r=>toast(r.error?erroAuth(r.error.message):'Enviámos um link para o teu email.'));return;}
-    case'novaSenha':{const p=val('ns');if(p.length<6)return toast('A senha precisa de pelo menos 6 caracteres.');
+      if(!validaEmail(em))return toast('Email inválido.');sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]}).then(r=>toast(r.error?('Não consegui enviar: '+erroAuth(r.error.message)):'Enviámos um link para o teu email. Verifica também o spam.'));return;}
+    case'novaSenha':{const p=val('ns');if(!validaSenha(p))return toast('A senha precisa de 8 caracteres, com letras e números.');
       sb.auth.updateUser({password:p}).then(r=>{if(r.error)return toast(erroAuth(r.error.message));RECOV=false;history.replaceState(null,'',location.pathname);toast('Senha alterada!');render()});return;}
     case'guardarPerfil':{const n=val('pn2').trim(),t=dig(val('pt2'));if(!n)return toast('Põe o teu nome.');if(t.length!==9)return toast('Põe um telefone com 9 dígitos.');u.nome=n;u.tel=t;if($('#pb'))u.bio=val('pb').trim()||null;save();toast('Perfil guardado ✅');return render();}
     case'locEmp':return navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{const m=me();m.lat=p.coords.latitude;m.lng=p.coords.longitude;save();toast('Localização da loja guardada 📍');render()},()=>toast('Ativa a localização do telemóvel.'),{enableHighAccuracy:true}):toast('Sem GPS neste aparelho.');
@@ -556,7 +645,7 @@ function act(a,d){
     case'notif':{if(window.Notification)Notification.requestPermission().then(p=>toast(p==='granted'?'Notificações ativas ✅':'Permissão negada.'));beep();return;}
     case'metodo':PAY.metodo=d.v;return render();
     case'cupao':{const c=val('cup').trim().toUpperCase();if(!c)return toast('Escreve o código do cupão.');
-      sb.from('cupoes').select('*').eq('codigo',c).maybeSingle().then(x=>{if(x.error||!x.data)return toast('Cupão inválido ou expirado.');PAY.cupao=x.data.codigo;PAY.pct=x.data.percent;toast('Cupão aplicado: -'+x.data.percent+'% 🎉');render()});return;}
+      sb.rpc('validar_cupao',{p_codigo:c}).then(x=>{if(x.error)return toast(x.error.message);PAY.cupao=c.toUpperCase();PAY.pct=x.data.percent;toast('Cupão aplicado: -'+x.data.percent+'% 🎉');render()});return;}
     case'gerarPag':{const p=PLANOS.find(x=>x.k===V.id);if(!PAY.metodo)return toast('Escolhe a forma de pagamento.');
       const r={id:uid(),emp_id:u.id,plano:p.k,valor:Math.round(p.p*(100-PAY.pct)/100),ref:'KX'+Math.floor(100000+Math.random()*900000),metodo:PAY.metodo,cupao:PAY.cupao};
       sb.from('pagamentos').insert(r).then(x=>{if(x.error)return toast('Erro: '+x.error.message);(D.pags=D.pags||[]).push({...r,estado:'pendente'});toast('Referência gerada ✅ Paga e anexa o comprovativo.');V={name:'planos'};render()});return;}
@@ -566,6 +655,14 @@ function act(a,d){
     case'suporte':{const t=val('sm').trim();if(!t)return toast('Escreve a mensagem primeiro.');
       toast('A enviar…');fetch('https://formsubmit.co/ajax/'+SUPORTE_MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Kamba Express: mensagem de suporte',_template:'table',_captcha:'false',Nome:u?u.nome:'Visitante',Tipo:u?u.role:'-',Contacto:u?(u.tel||'-'):'-',Mensagem:t})}).then(r=>r.json()).then(j=>{if(j.success===true||j.success==='true'){const c=$('#sm');if(c)c.value='';toast('Mensagem enviada ✅ Respondemos em breve.')}else toast('Não enviada. Confirma o email de ativação do FormSubmit.')}).catch(()=>toast('Sem internet. Tenta de novo.'));return;}
     case'aprovarEmp':sb.rpc('aprovar_empresa',{p_id:d.id}).then(x=>{if(x.error)return toast('Erro: '+x.error.message);const e=D.users.find(q=>q.id===d.id);if(e)e.aprovada=true;toast('Empresa aprovada ✅');pull();render()});return;
+    case'rolePick':RF=colherRF();regRole=d.v;return render();
+    case'resgatar':{const c=val('rg').trim();if(!c)return toast('Escreve o código.');sb.rpc('usar_cupao',{p_codigo:c}).then(x=>{if(x.error)return toast(x.error.message);confetti();toast(x.data);pull()});return;}
+    case'gerarCod':{const el=$('#cc');if(el)el.value=Array.from({length:8},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');return;}
+    case'criarCupao':{const tp=val('ct'),pc=Number(val('cpc'))||null,dias=Number(val('cdi'))||null,mx=Number(val('cmx'))||null,dt=val('cat2'),al=val('cal'),pl=val('cpl');
+      sb.rpc('admin_criar_cupao',{p_codigo:val('cc'),p_tipo:tp,p_percent:tp==='desconto'?pc:null,p_plano:tp==='desconto'?null:pl,p_dias:tp==='desconto'?null:dias,p_max:mx,p_ate:dt?new Date(dt+'T23:59:59').toISOString():null,p_empresa:al||null,p_nome:val('cnm').trim()||null}).then(x=>{if(x.error)return toast('Erro: '+x.error.message);toast('Cupão '+x.data+' criado ✅');pull()});return;}
+    case'sortear':sb.rpc('sortear_cupao',{p_codigo:d.id}).then(x=>{if(x.error)return toast('Erro: '+x.error.message);toast('🏆 Vencedor: '+x.data);confetti();pull()});return;
+    case'recusarEmp':{const m=prompt('Motivo da recusa (o que a empresa deve corrigir):','');if(m===null)return;sb.rpc('rejeitar_empresa',{p_id:d.id,p_motivo:m||'Dados em falta'}).then(x=>{if(x.error)return toast('Erro: '+x.error.message);toast('Cadastro recusado.');pull()});return;}
+    case'verDoc':sb.storage.from('documentos').createSignedUrl(d.path,300).then(x=>{if(x.error||!x.data)return toast('Não consegui abrir o documento.');window.open(x.data.signedUrl,'_blank')});return;
     case'cancelar':ord(d.id).estado='cancelado';save();return render();
     case'nota':ord(d.id).nota=Number(d.v);save();return toast('Obrigado pela avaliação!'),render();
     case'aberta':u.aberta=(u.aberta===false);save();return render();
@@ -588,7 +685,7 @@ function act(a,d){
 }
 document.addEventListener('click',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}},true);
 document.addEventListener('input',e=>{if(e.target.id==='busca'){SEARCH=e.target.value;$('#lista').innerHTML=listaEmp()}});
-document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.cp&&e.target.files[0]){anexar(e.target.dataset.cp,e.target.files[0]);return}if(e.target.id==='fp'&&e.target.files[0]){upFoto(e.target.files[0]);return}if(e.target.id==='pf'){const n=$('#pfn');if(n)n.textContent=e.target.files[0]?'📎 '+e.target.files[0].name:''}});
+document.addEventListener('change',e=>{if(e.target.id==='doc'){DOCF=e.target.files[0]||null;const n=$('#docnm');if(n)n.textContent=DOCF?'📎 '+DOCF.name:'';return}if(e.target.dataset&&e.target.dataset.cp&&e.target.files[0]){anexar(e.target.dataset.cp,e.target.files[0]);return}if(e.target.id==='fp'&&e.target.files[0]){upFoto(e.target.files[0]);return}if(e.target.id==='pf'){const n=$('#pfn');if(n)n.textContent=e.target.files[0]?'📎 '+e.target.files[0].name:''}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;load();act(b.dataset.a,b.dataset)});
 
 /* ---------- Atualização automática (como se fosse tempo real) ---------- */
@@ -602,7 +699,7 @@ document.body.insertAdjacentHTML('beforeend','<div id="splash">'+logo(104)+'<div
 tema(localStorage.getItem('tema')||'claro');if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('#app').innerHTML='<div class="spin"></div>';
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOV=true;render()}});
-(async()=>{if(LINK()||CONV())reg=true;const{data}=await sb.auth.getSession();SESS=data.session?data.session.user.id:null;SESSEMAIL=data.session?(data.session.user.email||''):'';await pull();
+(async()=>{if(/type=recovery/.test(location.hash))RECOV=true;if(LINK()||CONV())reg=true;const{data}=await sb.auth.getSession();SESS=data.session?data.session.user.id:null;SESSEMAIL=data.session?(data.session.user.email||''):'';await pull();
   const u=me(),l=LINK();if(u&&u.role==='cliente'&&l&&E(l).role==='empresa'){cart=[];cartEmp=l;V={name:'loja',id:l}}
   render();sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},p=>{if(p.table==='tracking'){const r=p.new||{};if(r.order_id&&r.lat!=null){D.track[r.order_id]={lat:r.lat,lng:r.lng,t:Date.now()};if(!busy)refresh()}}else pull()}).subscribe()})();
 </script>
