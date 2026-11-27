@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0F1512"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFC21A'/%3E%3Cpath d='M32 10c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16z' fill='%230F1512'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0F1512"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFC21A'/%3E%3Cpath d='M32 10c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16z' fill='%230F1512'/%3E%3C/svg%3E">
 <title>Kamba Express</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
@@ -138,6 +138,7 @@ header .av{padding:0;background:none}header .av .avt{width:38px;height:38px;bord
 .vt:nth-child(1){background:#FFF3C4}.vt:nth-child(2){background:#DDF7E7}.vt:nth-child(3){background:#E4EEFF}.vt:nth-child(4){background:#FFE3E3}
 .faq summary{font-weight:700;cursor:pointer}.faq p{margin:8px 0 0;color:var(--mut)}
 .parc{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px}.pr{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px;text-align:center}
+.trial.warn{background:#FFD3C7}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -167,7 +168,7 @@ let SESS=null,SNAP={users:{},products:{},orders:{},track:{}},seq=0,busy=0;
 D={users:[],products:[],orders:[],track:{},sub:{},pags:[],revs:[],convites:[]};
 const load=()=>{};
 const me=()=>D.users.find(u=>u.id===SESS);
-const toU=r=>({id:r.id,nome:r.nome,role:r.role,tel:r.tel||'',empId:r.emp_id,taxa:r.taxa,aberta:r.aberta,criado:Date.parse(r.created_at),status:r.status,foto:r.foto,bio:r.bio,lat:r.lat,lng:r.lng,pontos:r.pontos||0});
+const toU=r=>({id:r.id,nome:r.nome,role:r.role,tel:r.tel||'',empId:r.emp_id,taxa:r.taxa,aberta:r.aberta,criado:Date.parse(r.created_at),aprovada:r.aprovada,status:r.status,foto:r.foto,bio:r.bio,lat:r.lat,lng:r.lng,pontos:r.pontos||0});
 const fromU=u=>({id:u.id,nome:u.nome,role:u.role,tel:u.tel||null,emp_id:u.empId||null,taxa:u.taxa||0,aberta:u.aberta!==false,status:u.status||'indisponivel',foto:u.foto||null,bio:u.bio||null,lat:u.lat==null?null:u.lat,lng:u.lng==null?null:u.lng});
 const toP=r=>({id:r.id,empId:r.emp_id,nome:r.nome,preco:r.preco,img:r.img,descr:r.descr});
 const fromP=p=>({id:p.id,emp_id:p.empId,nome:p.nome,preco:p.preco,img:p.img||null,descr:p.descr||null});
@@ -206,7 +207,7 @@ async function registar(nome,email,senha,tel,role,cod){
   if(!nome||!email)return toast('Preenche o nome e o email.');if(senha.length<6)return toast('A senha precisa de pelo menos 6 caracteres.');
   const{data,error}=await sb.auth.signUp({email,password:senha});if(error)return toast(erroAuth(error.message));
   if(!data.session)return toast('A confirmação de email ainda está ligada no Supabase. Desliga em Authentication.');
-  const r=await sb.from('profiles').insert({id:data.user.id,nome,role,tel:dig(tel)||null});if(r.error)return toast('Erro: '+r.error.message);
+  const r=await sb.from('profiles').insert({id:data.user.id,nome,role,tel:dig(tel)||null,termos_em:new Date().toISOString()});if(r.error)return toast('Erro: '+r.error.message);
   SESS=data.user.id;SESSEMAIL=data.user.email||'';await pull();if(cod){const de=D.users.find(x=>x.id.slice(0,6).toUpperCase()===cod&&x.id!==SESS);if(de)await sb.from('convites').insert({de:de.id,para:SESS})}entrar(me())}
 async function logar(email,senha){
   const{data,error}=await sb.auth.signInWithPassword({email,password:senha});if(error)return toast(erroAuth(error.message));
@@ -244,9 +245,9 @@ const num=t=>{let d=dig(t);if(d.length===9)d='244'+d;return d};
 const contacto=id=>{const t=num(E(id).tel);return t?`<div class="row" style="gap:8px;margin:8px 0"><a class="ghost call" href="tel:+${t}">📞 Ligar</a><a class="ghost call wa" target="_blank" href="https://wa.me/${t}">WhatsApp</a></div>`:`<p class="hint">${esc(E(id).nome||'Este utilizador')} ainda não tem telefone registado.</p>`};
 const PASSOS=['atribuido','recolhido','em_rota','chegou','entregue'];
 const stepper=o=>{const i=PASSOS.indexOf(o.estado);return `<div class="steps">${['Atribuído','Recolhido','A caminho','Chegou','Entregue'].map((n,k)=>`<div class="st ${k<=i?'on':''}"><i></i>${n}</div>`).join('')}</div>`};
-const ativa=id=>{const a=(D.sub||{})[id];if(a&&a.ate>Date.now())return true;const e=E(id);return !!e.criado&&Date.now()-e.criado<7*864e5};
+const ativa=id=>{if(E(id).aprovada===false)return false;const a=(D.sub||{})[id];if(a&&a.ate+GRACE>Date.now())return true;const e=E(id);return !!e.criado&&Date.now()-e.criado<7*864e5};
 const dmy=t=>new Date(t).toLocaleDateString('pt-PT');
-const statusPlano=u=>{const a=(D.sub||{})[u.id];
+const statusPlanoAntigo=u=>{const a=(D.sub||{})[u.id];
   if(a&&a.ate>Date.now())return `<div class="trial">✅ Plano <b>${(PLANOS.find(p=>p.k===a.plano)||{n:'Bónus'}).n}</b> ativo até <b>${dmy(a.ate)}</b></div>`;
   const d=Math.ceil(7-(Date.now()-(u.criado||Date.now()))/864e5);
   return d>0?`<div class="trial">🎁 Teste grátis: faltam <b>${d} ${d===1?'dia':'dias'}</b>.</div>`:`<div class="trial lock">🔒 Plano expirado: os clientes já não conseguem fazer pedidos. Escolhe um plano em <b>Planos</b>.</div>`};
@@ -290,7 +291,7 @@ const avatar=u=>u.foto?`<img class="avt" src="${esc(u.foto)}" alt="">`:`<span cl
 const perfilHtml=u=>`<div class="card pf"><label class="avbig">${avatar(u)}<span class="cam">📷</span><input id="fp" type="file" accept="image/*" hidden></label><h2 style="margin:10px 0 0">${esc(u.nome)}</h2><small>${({empresa:'Empresa',motoboy:'Motoboy',admin:'Administrador'})[u.role]||'Cliente'} · ${esc(SESSEMAIL)}</small><small>⭐ ${u.pontos||0} pontos de recompensa</small>${badge(u.id)?`<div>${badge(u.id)}</div>`:''}</div>
 <div class="card"><b>Os meus dados</b><input id="pn2" value="${esc(u.nome)}" placeholder="Nome"><input id="pt2" type="tel" value="${esc(u.tel||'')}" placeholder="Telefone (9 dígitos)">${u.role==='empresa'?`<input id="pb" value="${esc(u.bio||'')}" placeholder="Sobre a empresa (opcional)"><button class="ghost" data-a="locEmp" style="margin:0 0 10px">📍 ${u.lat!=null?'Atualizar':'Marcar'} a localização da loja (estou aqui)</button>`:''}<button class="pri sun" data-a="guardarPerfil">Guardar</button></div>
 <div class="card"><b>Convidar amigos 🎁</b><small>Cada amigo que criar conta dá-te 10 pontos${u.role==='empresa'?' e +7 dias grátis':''}. O teu código: <b>${meuCod(u)}</b> · ${nConv(u)} convidado(s)</small><button class="pri" data-a="convidar" style="margin-top:8px">Convidar pelo WhatsApp</button></div>
-${contactosHtml()}<button class="ghost" data-a="sair">Sair da conta</button>`;
+${contactosHtml()}<button class="ghost" data-a="go" data-v="termos">📄 Termos e privacidade</button><button class="ghost" data-a="sair">Sair da conta</button>`;
 function mapaEmp(){const pts=[];D.users.filter(e=>e.role==='empresa'&&e.lat!=null&&ativa(e.id)).forEach(e=>{
   L.marker([e.lat,e.lng],{icon:ico('🏪',(NV[nivel(e.id)]||0)>=2?'#FFD02E':'#0F1512')}).addTo(map).bindPopup(`<b>${esc(e.nome)}</b> ${badge(e.id)}<br><small>${nota(e.id)}</small><br><button class="pri sm" data-a="go" data-v="loja" data-id="${e.id}" style="margin-top:6px">Ver loja</button>`);pts.push([e.lat,e.lng])});
   if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:15});
@@ -313,6 +314,31 @@ function notifs(){const u=me();if(!u)return;const cur={};D.orders.forEach(o=>cur
 const SUPORTE='940150527';
 const SUPORTE_MAIL='kamba.express.fast@gmail.com';
 const NIVEIS=['basico','pro','premium'];
+const GRACE=3*864e5;
+const statusPlano=u=>{const a=(D.sub||{})[u.id],agora=Date.now(),R=' <button class="pri sm" data-a="go" data-v="planos" style="margin-left:6px">';
+  if(a&&a.ate>agora){const dias=Math.ceil((a.ate-agora)/864e5),pl=(PLANOS.find(p=>p.k===a.plano)||{n:'Bónus'}).n;
+    if(dias<=7)return `<div class="trial warn">⏳ Plano ${pl}: faltam <b>${dias} ${dias===1?'dia':'dias'}</b> (até ${dmy(a.ate)}).${R}Renovar</button></div>`;
+    return `<div class="trial">✅ Plano <b>${pl}</b> ativo até <b>${dmy(a.ate)}</b></div>`}
+  if(a&&a.ate+GRACE>agora){const dias=Math.ceil((a.ate+GRACE-agora)/864e5);
+    return `<div class="trial warn">⚠️ Plano expirado. Tens <b>${dias} ${dias===1?'dia':'dias'}</b> de tolerância antes de a loja ficar oculta.${R}Renovar</button></div>`}
+  const d=Math.ceil(7-(agora-(u.criado||agora))/864e5);
+  if(d>0)return `<div class="trial ${d<=2?'warn':''}">🎁 Teste grátis: faltam <b>${d} ${d===1?'dia':'dias'}</b>.${R}Ver planos</button></div>`;
+  return `<div class="trial lock">🔒 Loja oculta: o teste e o plano terminaram. Os clientes já não te encontram nem fazem pedidos.${R}Escolher plano</button></div>`};
+const empresasPend=()=>{const pe=D.users.filter(x=>x.role==='empresa'&&x.aprovada===false);return `<h2>Empresas por aprovar (${pe.length})</h2>`+(pe.length?pe.map(e=>`<div class="card"><b>${esc(e.nome)}</b><small>${esc(e.tel||'sem telefone')}</small><div class="row" style="gap:8px;margin-top:8px"><button class="pri sun" data-a="aprovarEmp" data-id="${e.id}">Aprovar</button></div></div>`).join(''):'<p class="empty">Sem empresas por aprovar.</p>')};
+const termosBody=()=>`<div class="card"><h2 style="margin:0 0 4px">Termos de uso e política de privacidade</h2><small>Versão de 27/11/2026 · documento provisório, a rever por advogado antes do lançamento público</small></div>
+<div class="card"><b>1. O serviço</b><p>O Kamba Express liga clientes, empresas e motoboys para entregas com localização em tempo real. A Kamba Express não vende os produtos: a responsabilidade pelos produtos, preços e disponibilidade é da empresa.</p></div>
+<div class="card"><b>2. Contas</b><p>Deves dar dados verdadeiros e manter a senha em segredo. As empresas são aprovadas antes de aparecerem aos clientes. Podemos suspender contas que violem estes termos.</p></div>
+<div class="card"><b>3. Planos das empresas</b><p>Cada empresa tem 7 dias grátis desde a criação da conta. Depois, a loja precisa de um plano ativo: Básico (1 mês), Pro (6 meses) ou Premium (1 ano). A ativação acontece depois da confirmação do pagamento. Ao expirar, a loja tem 3 dias de tolerância; depois fica oculta até renovar.</p></div>
+<div class="card"><b>4. Pedidos e preços</b><p>O total do pedido é calculado pelo servidor, com os preços da empresa e a taxa de entrega dela. A empresa pode aceitar ou recusar pedidos.</p></div>
+<div class="card"><b>5. Cancelamento e reembolso</b><p>O cliente pode cancelar enquanto o pedido estiver "Novo". Depois disso, o cancelamento depende da empresa. Cobranças duplicadas ou erros de entrega comprovados são analisados caso a caso. Pagamentos de planos já ativados não são reembolsáveis, salvo erro comprovado da plataforma.</p></div>
+<div class="card"><b>6. Motoboys</b><p>Os motoboys usam a localização apenas durante entregas em curso, tratam os dados dos clientes com confidencialidade e cumprem as leis de trânsito.</p></div>
+<div class="card"><b>7. Avaliações</b><p>As avaliações devem ser honestas. Podemos remover conteúdo ofensivo, falso ou que exponha dados pessoais.</p></div>
+<div class="card"><b>8. Privacidade</b><p>Recolhemos nome, email, telefone, localização (a marcada pelo cliente e a do motoboy durante a entrega), fotos de perfil e de produtos, comprovativos de pagamento e mensagens dos pedidos. Usamos estes dados para prestar o serviço, mostrar o motoboy ao cliente, processar pagamentos e garantir a segurança. Partilhamos apenas o necessário entre as partes do pedido e com prestadores técnicos (alojamento, base de dados e envio de emails). Não vendemos dados. Podes pedir acesso, correção ou eliminação dos teus dados pelo email kamba.express.fast@gmail.com. Aplica-se a lei angolana de proteção de dados pessoais (Lei n.º 22/11).</p></div>
+<div class="card"><b>9. Licença de utilização e propriedade intelectual</b><p>A marca, o logótipo, o código e os conteúdos da Kamba Express são propriedade do seu titular. Concede-se-te uma licença pessoal, limitada, não exclusiva e revogável para usar o serviço. Não podes copiar, modificar, descompilar, revender ou usar a marca sem autorização escrita.</p></div>
+<div class="card"><b>10. Responsabilidade</b><p>O serviço é prestado como está. Não garantimos disponibilidade ininterrupta. A responsabilidade limita-se aos danos diretos, até ao valor pago nos últimos 3 meses.</p></div>
+<div class="card"><b>11. Alterações e lei aplicável</b><p>Podemos atualizar estes termos e avisamos na aplicação. Aplica-se a lei angolana. Litígios são submetidos aos tribunais de Luanda.</p></div>
+<div class="card"><b>12. Contactos</b><p>kamba.express.fast@gmail.com · 940 150 527</p></div>`;
+const termosView=()=>`<div class="auth"><button class="ghost" data-a="go" data-v="home">← Voltar</button>${termosBody()}</div>`;
 const beneficios=u=>{const a=(D.sub||{})[u.id];
   if(a&&a.ate>Date.now()&&a.plano==='bonus')return '<div class="vipb">🎁 Bónus de convite: 7 dias grátis ativos</div>';
   if(!a||a.ate<=Date.now())return '<div class="card"><small>Sem bónus VIP ativos. Os bónus começam quando o plano é confirmado.</small></div>';
@@ -350,12 +376,12 @@ const adminHtml=u=>{const v=V.name,pg=D.pags||[];
   if(v==='hist'){const c=r=>D.users.filter(x=>x.role===r).length,pagos=pg.filter(p=>p.estado==='pago');return `<h2>Resumo</h2><div class="stat"><div><b>${c('cliente')}</b><small>clientes</small></div><div><b>${c('empresa')}</b><small>empresas</small></div><div><b>${c('motoboy')}</b><small>motoboys</small></div></div><div class="card"><b>Receita confirmada</b><p style="font-size:26px;margin:6px 0"><b>${kz(pagos.reduce((t,p)=>t+p.valor,0))}</b></p><small>${pagos.length} pagamentos · ${D.orders.length} pedidos</small></div>`}
   const card=p=>{const pl=PLANOS.find(x=>x.k===p.plano)||{},aberto=['pendente','analise'].includes(p.estado);return `<div class="card"><div class="row"><b>${esc(nomeDe(p.emp_id))}</b><span class="tag ${p.estado==='pago'?'entregue':p.estado==='cancelado'?'recusado':'novo'}">${({pendente:'Aguarda',analise:'Em análise',pago:'Pago',cancelado:'Recusado'})[p.estado]}</span></div><small>${pl.n} · ${pl.t} · <b>${kz(p.valor)}</b> · ${esc(p.metodo||'')}${p.cupao?' · cupão '+esc(p.cupao):''}</small><small>Ref: <b>${esc(p.ref)}</b></small>${p.ia?`<small>🤖 ${esc(p.ia.decisao==='pago'?'Aprovado pela IA: ':p.ia.decisao==='cancelado'?'Recusado pela IA: ':'IA pede análise: ')+esc(p.ia.motivo||'')}</small>`:''}${p.comprovativo?`<a class="ghost" target="_blank" href="${esc(p.comprovativo)}">🧾 Ver comprovativo</a>`:'<small>Sem comprovativo ainda.</small>'}${aberto?`<div class="row" style="gap:8px;margin-top:8px"><button class="pri sun" data-a="admConf" data-id="${p.id}">Confirmar</button><button class="dan" data-a="admRec" data-id="${p.id}">Recusar</button></div>`:''}</div>`};
   const pend=pg.filter(p=>['pendente','analise'].includes(p.estado)).slice().reverse(),feitos=pg.filter(p=>!['pendente','analise'].includes(p.estado)).slice().reverse().slice(0,10);
-  return `<h2>Pagamentos</h2>`+(pend.length?pend.map(card).join(''):'<p class="empty">Sem pagamentos pendentes.</p>')+(feitos.length?`<h3 class="sec">Recentes</h3>`+feitos.map(card).join(''):'')};
+  return empresasPend()+`<h2>Pagamentos</h2>`+(pend.length?pend.map(card).join(''):'<p class="empty">Sem pagamentos pendentes.</p>')+(feitos.length?`<h3 class="sec">Recentes</h3>`+feitos.map(card).join(''):'')};
 const authView=()=>`<div class="auth">${capa()}
-${LINK()&&E(LINK()).nome?`<div class="card"><b>${esc(E(LINK()).nome)}</b><small>Entra ou cria a tua conta para fazer o pedido.</small></div>`:''}<div class="card">${reg?`<input id="nome" placeholder="Nome (ou nome da empresa)"><input id="tel" type="tel" placeholder="Telefone (ex: 923 000 000)"><input id="cv" placeholder="Código de convite (opcional)" value="${CONV()}">${LINK()?'<input type="hidden" id="role" value="cliente">':'<select id="role"><option value="cliente">Sou cliente</option><option value="empresa">Sou empresa</option></select>'}`:''}
+${LINK()&&E(LINK()).nome?`<div class="card"><b>${esc(E(LINK()).nome)}</b><small>Entra ou cria a tua conta para fazer o pedido.</small></div>`:''}<div class="card">${reg?`<input id="nome" placeholder="Nome (ou nome da empresa)"><input id="tel" type="tel" placeholder="Telefone (ex: 923 000 000)"><input id="cv" placeholder="Código de convite (opcional)" value="${CONV()}"><label class="row" style="gap:8px;justify-content:flex-start;margin:2px 0 10px;font-size:14px"><input id="termos" type="checkbox" style="width:auto;margin:0"> <span>Aceito os <b data-a="go" data-v="termos" style="text-decoration:underline">termos de uso e a política de privacidade</b></span></label>${LINK()?'<input type="hidden" id="role" value="cliente">':'<select id="role"><option value="cliente">Sou cliente</option><option value="empresa">Sou empresa</option></select>'}`:''}
 <input id="email" type="email" placeholder="Email"><input id="senha" type="password" placeholder="Senha (mínimo 6 caracteres)">
 <button class="pri" data-a="${reg?'register':'login'}">${reg?'Criar conta':'Entrar'}</button>
-<button class="ghost" data-a="toggleReg">${reg?'Já tenho conta':'Criar conta nova'}</button>${reg?'':'<button class="ghost" data-a="esqueci">Esqueci a minha senha</button>'}</div>${landing()}<h3 class="sec">Para empresas</h3>${planosHtml(true)}${contactosHtml()}
+<button class="ghost" data-a="toggleReg">${reg?'Já tenho conta':'Criar conta nova'}</button>${reg?'':'<button class="ghost" data-a="esqueci">Esqueci a minha senha</button><button class="ghost" data-a="go" data-v="termos">Termos e privacidade</button>'}</div>${landing()}<h3 class="sec">Para empresas</h3>${planosHtml(true)}${contactosHtml()}
 </div>`;
 
 const IC={home:'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',pedidos:'M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z',produtos:'M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4z',equipa:'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',hist:'M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',planos:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',avalia:'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z',mapa:'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z'};
@@ -379,6 +405,7 @@ function orderCard(o,u){const chatBtn=['cancelado','recusado'].includes(o.estado
 function body(u){
   const v=V.name;
   if(v==='perfil')return perfilHtml(u);
+  if(v==='termos')return '<button class="ghost" data-a="go" data-v="home">← Voltar</button>'+termosBody();
   if(v==='chat'){const o=ord(V.id);if(!o)return '<p class="empty">Este pedido já não está disponível.</p>';const outro=u.role==='cliente'?(o.motoId||o.empId):o.cliId;return `<button class="ghost" data-a="go" data-v="${u.role==='cliente'?'pedidos':'home'}">Voltar</button><h2>Conversa</h2><small class="hint">Pedido de ${esc(nomeDe(o.cliId))} · ${esc(nomeDe(o.empId))}${o.motoId?' · Motoboy: '+esc(nomeDe(o.motoId)):''}</small>${outro?contacto(outro):''}${chatBox(o,u.role)}`}
   if(u.role==='admin')return adminHtml(u);
   if(u.role==='cliente'){
@@ -394,7 +421,7 @@ function body(u){
   }
   if(u.role==='empresa'){
     if(v==='home'){const os=D.orders.filter(o=>o.empId===u.id).reverse();const hoje=os.filter(o=>new Date(o.criado||0).toDateString()===new Date().toDateString());
-      return `<div class="row"><h2>Pedidos</h2><button class="ghost sm" style="width:auto;margin:0" data-a="aberta">${u.aberta===false?'Loja fechada':'Loja aberta'}</button></div>${beneficios(u)}${statusPlano(u)}<div class="card"><b>Link da tua loja</b><small>Envia ao cliente no WhatsApp. Ele cria conta, escolhe os produtos e marca o local.</small><button class="pri sun" style="margin-top:10px" data-a="wa">Enviar por WhatsApp</button><button class="ghost" data-a="copiar">Copiar link</button></div><div class="stat"><div><b>${hoje.length}</b><small>hoje</small></div><div><b>${os.filter(o=>o.estado==='entregue').length}</b><small>entregues</small></div><div><b>${kz(os.filter(o=>o.estado==='entregue').reduce((t,o)=>t+o.total,0))}</b><small>faturado</small></div></div>`+(os.length?os.map(o=>orderCard(o,u)).join(''):'<p class="empty">Sem pedidos por agora. Os novos aparecem aqui sozinhos.</p>')}
+      return `<div class="row"><h2>Pedidos</h2><button class="ghost sm" style="width:auto;margin:0" data-a="aberta">${u.aberta===false?'Loja fechada':'Loja aberta'}</button></div>${u.aprovada===false?'<div class="trial warn">⏳ A tua conta está em verificação. Assim que for aprovada, a loja aparece aos clientes.</div>':''}${beneficios(u)}${statusPlano(u)}<div class="card"><b>Link da tua loja</b><small>Envia ao cliente no WhatsApp. Ele cria conta, escolhe os produtos e marca o local.</small><button class="pri sun" style="margin-top:10px" data-a="wa">Enviar por WhatsApp</button><button class="ghost" data-a="copiar">Copiar link</button></div><div class="stat"><div><b>${hoje.length}</b><small>hoje</small></div><div><b>${os.filter(o=>o.estado==='entregue').length}</b><small>entregues</small></div><div><b>${kz(os.filter(o=>o.estado==='entregue').reduce((t,o)=>t+o.total,0))}</b><small>faturado</small></div></div>`+(os.length?os.map(o=>orderCard(o,u)).join(''):'<p class="empty">Sem pedidos por agora. Os novos aparecem aqui sozinhos.</p>')}
     if(v==='produtos'){const ps=D.products.filter(p=>p.empId===u.id);
       return `<h2>Produtos</h2><div class="card"><b>Taxa de entrega (Kz)</b><div class="row" style="margin-top:8px"><input id="tx" type="number" inputmode="numeric" value="${u.taxa||0}" style="margin:0"><button class="pri sm" data-a="taxa">Guardar</button></div></div><div class="card"><input id="pn" placeholder="Nome do produto"><input id="pd" placeholder="Descrição (ingredientes, tamanho…)"><input id="pp" type="number" inputmode="numeric" placeholder="Preço em Kz"><label class="ghost" style="display:block;text-align:center;margin:0 0 10px">📷 Escolher foto<input id="pf" type="file" accept="image/*" hidden></label><small id="pfn"></small><button class="pri" data-a="addProd">Guardar produto</button></div>`+ps.map(p=>`<div class="card row">${pinfo(p)}<button class="dan" data-a="delProd" data-id="${p.id}">Apagar</button></div>`).join('')}
     if(v==='pagar')return pagarHtml(u);
@@ -422,7 +449,7 @@ function body(u){
 
 function render(){
   killMap();if(RECOV){$('#app').innerHTML=recView();return}const u=me();
-  if(!u){$('#app').innerHTML=authView();sig=sigf();return}
+  if(!u){$('#app').innerHTML=V.name==='termos'?termosView():authView();sig=sigf();return}
   const nv=navs[u.role];
   const tab=V.name==='chat'?(u.role==='cliente'?'pedidos':'home'):['loja','local'].includes(V.name)?'home':['track','avaliar'].includes(V.name)?'pedidos':V.name==='rota'?'home':V.name==='pagar'?'planos':V.name;
   $('#app').innerHTML=`<header>${logoMini()}<button class="hb" data-a="opcoes">⚙️</button><button class="hb av" data-a="go" data-v="perfil">${avatar(u)}</button></header><main>${body(u)}</main><div class="bn">${nv.map(n=>`<button class="${tab===n[0]?'on':''}" data-a="go" data-v="${n[0]}"><svg viewBox="0 0 24 24"><path d="${IC[n[0]]}"/></svg>${n[1]}</button>`).join('')}</div>`;
@@ -493,7 +520,7 @@ function act(a,d){
       D.users.push({id:e,nome:'Pizzaria Kilamba',email:'e@t.com',senha:'123456',role:'empresa'},{id:c,nome:'Cliente Teste',email:'c@t.com',senha:'123456',role:'cliente'},{id:m,nome:'Moto Paulo',email:'m@t.com',senha:'123456',role:'motoboy',empId:e});
       [['Pizza média',4500],['Hambúrguer',2500],['Sumo natural',800]].forEach(p=>D.products.push({id:uid(),empId:e,nome:p[0],preco:p[1]}));
       save();return toast('Contas: e@t.com, c@t.com, m@t.com. Senha: 123456');}
-    case'register':return registar(val('nome').trim(),val('email').trim().toLowerCase(),val('senha'),val('tel').trim(),val('role'),val('cv').trim().toUpperCase());
+    case'register':if(!($('#termos')&&$('#termos').checked))return toast('Aceita os termos de uso para criar conta.');return registar(val('nome').trim(),val('email').trim().toLowerCase(),val('senha'),val('tel').trim(),val('role'),val('cv').trim().toUpperCase());
     case'login':return logar(val('email').trim().toLowerCase(),val('senha'));
     case'meutel':{const t=dig(val('mt2'));if(t.length!==9)return toast('Põe um telefone com 9 dígitos.');u.tel=t;save();$('#opt').style.display='none';toast('Telefone guardado.');return render();}
     case'opcoes':return showOpt();
@@ -538,6 +565,7 @@ function act(a,d){
     case'tema':tema(document.documentElement.dataset.theme==='dark'?'claro':'dark');return;
     case'suporte':{const t=val('sm').trim();if(!t)return toast('Escreve a mensagem primeiro.');
       toast('A enviar…');fetch('https://formsubmit.co/ajax/'+SUPORTE_MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Kamba Express: mensagem de suporte',_template:'table',_captcha:'false',Nome:u?u.nome:'Visitante',Tipo:u?u.role:'-',Contacto:u?(u.tel||'-'):'-',Mensagem:t})}).then(r=>r.json()).then(j=>{if(j.success===true||j.success==='true'){const c=$('#sm');if(c)c.value='';toast('Mensagem enviada ✅ Respondemos em breve.')}else toast('Não enviada. Confirma o email de ativação do FormSubmit.')}).catch(()=>toast('Sem internet. Tenta de novo.'));return;}
+    case'aprovarEmp':sb.rpc('aprovar_empresa',{p_id:d.id}).then(x=>{if(x.error)return toast('Erro: '+x.error.message);const e=D.users.find(q=>q.id===d.id);if(e)e.aprovada=true;toast('Empresa aprovada ✅');pull();render()});return;
     case'cancelar':ord(d.id).estado='cancelado';save();return render();
     case'nota':ord(d.id).nota=Number(d.v);save();return toast('Obrigado pela avaliação!'),render();
     case'aberta':u.aberta=(u.aberta===false);save();return render();
@@ -569,14 +597,14 @@ function refresh(){
     if(o&&o.estado==='entregue'){toast('🎉 Pedido entregue! Bom proveito.');confetti();V={name:'pedidos'};render()}}
   else if(map&&V.name==='equipa'){if(sigf()!==sig&&!typing())render();else frota()}else if(V.name==='chat'){const o=ord(V.id),m=$('#msgs');if(o&&m&&me()){const n=String((o.chat||[]).length);if(m.dataset.n!==n){m.dataset.n=n;m.innerHTML=chatHtml(o,me().role);m.scrollTop=m.scrollHeight}}}else if(!map&&sigf()!==sig&&!typing())render();
 }
-setInterval(pull,4000);
+setInterval(pull,20000);
 document.body.insertAdjacentHTML('beforeend','<div id="splash">'+logo(104)+'<div class="wm big">Kamba<b>Express</b></div><p>Entregas no ponto exato</p></div>');setTimeout(()=>{const x=$('#splash');if(x){x.classList.add('off');setTimeout(()=>x.remove(),800)}},1800);
-tema(localStorage.getItem('tema')||'claro');
+tema(localStorage.getItem('tema')||'claro');if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('#app').innerHTML='<div class="spin"></div>';
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOV=true;render()}});
 (async()=>{if(LINK()||CONV())reg=true;const{data}=await sb.auth.getSession();SESS=data.session?data.session.user.id:null;SESSEMAIL=data.session?(data.session.user.email||''):'';await pull();
   const u=me(),l=LINK();if(u&&u.role==='cliente'&&l&&E(l).role==='empresa'){cart=[];cartEmp=l;V={name:'loja',id:l}}
-  render();sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},()=>pull()).subscribe()})();
+  render();sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},p=>{if(p.table==='tracking'){const r=p.new||{};if(r.order_id&&r.lat!=null){D.track[r.order_id]={lat:r.lat,lng:r.lng,t:Date.now()};if(!busy)refresh()}}else pull()}).subscribe()})();
 </script>
 </body>
 </html>
