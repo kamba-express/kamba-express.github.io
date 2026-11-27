@@ -1,0 +1,9 @@
+Copyright (c) 2026 Kamba Express. Todos os direitos reservados.
+
+Este software, o seu código-fonte, a marca Kamba Express e o seu logótipo são propriedade
+do seu titular. Nenhuma licença é concedida para copiar, modificar, distribuir, sublicenciar,
+vender ou usar este código ou a marca, total ou parcialmente, sem autorização escrita prévia
+do titular.
+
+A utilização do serviço Kamba Express por clientes, empresas e motoboys rege-se pelos
+Termos de uso disponíveis na aplicação.
