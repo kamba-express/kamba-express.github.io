@@ -112,7 +112,10 @@ header .av{padding:0;background:none}header .av .avt{width:38px;height:38px;bord
 .lbl{background:#0F1512;color:#fff;border:0;font-weight:700;border-radius:99px;padding:3px 9px}.lbl:before{display:none}
 .mapmode>.map{position:fixed;top:60px;left:0;right:0;bottom:66px;height:auto;min-height:0;border-radius:0;margin:0;z-index:1;animation:none}
 .mapmode main{position:fixed;left:0;right:0;bottom:66px;z-index:3;max-width:none;max-height:52vh;overflow:auto;background:#fff;border-radius:26px 26px 0 0;padding:14px 16px 10px;box-shadow:0 -10px 40px #0005;animation:up .4s both;transition:max-height .3s}
-.mapmode main.mini{max-height:84px;overflow:hidden}
+.mapmode main.mini{max-height:0;padding:0;overflow:hidden;border-width:0}
+.mapfab{position:fixed;top:64px;right:14px;z-index:7;display:flex;flex-direction:column;gap:10px}
+.mapfab button{width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0004;border:0;font-size:19px;display:flex;align-items:center;justify-content:center}
+[data-theme=dark] .mapfab button{background:var(--card);color:var(--ink)}
 .handle{width:64px;height:28px;display:flex;align-items:center;justify-content:center;margin:-6px auto 6px;cursor:pointer}.handle:after{content:'';width:46px;height:5px;border-radius:9px;background:var(--line);transition:.25s}.mini .handle:after{background:var(--sun)}
 .handle:after{content:"";display:block}
 .mapmode main>*{animation:none}
@@ -596,20 +599,23 @@ function render(){
   if(!u){$('#app').innerHTML=V.name==='termos'?termosView():authView();sig=sigf();return}
   const nv=navs[u.role];
   const tab=V.name==='chat'?(u.role==='cliente'?'pedidos':'home'):['loja','local'].includes(V.name)?'home':['track','avaliar'].includes(V.name)?'pedidos':V.name==='rota'?'home':V.name==='pagar'?'planos':V.name;
-  $('#app').innerHTML=`<header>${logoMini()}<button class="hb" data-a="opcoes" title="Opções e definições" aria-label="Opções">⚙️</button><button class="hb av" data-a="go" data-v="perfil" title="O meu perfil" aria-label="O meu perfil">${avatar(u)}</button></header><main class="${['track','rota'].includes(V.name)&&peekMini?'mini':''}">${['track','rota'].includes(V.name)?'<div class="handle" data-a="peek" title="Puxa para minimizar ou mostrar o mapa completo" aria-label="Minimizar ou expandir"></div>':''}${body(u)}</main><div class="bn">${nv.map(n=>`<button class="${tab===n[0]?'on':''}" data-a="go" data-v="${n[0]}"><svg viewBox="0 0 24 24"><path d="${IC[n[0]]}"/></svg>${n[1]}</button>`).join('')}</div>`;
+  const mm=['track','rota'].includes(V.name);
+  const mapfab=mm?`<div class="mapfab"><button data-a="peek" title="${peekMini?'Minimizar o mapa':'Maximizar o mapa'}">${peekMini?'🗗':'⤢'}</button><button data-a="recentrar" title="Centralizar">🎯</button>${V.name==='rota'?`<button data-a="voz" title="Voz nas indicações">${VOZ?'🔊':'🔈'}</button>`:''}</div>`:'';
+  $('#app').innerHTML=`<header>${logoMini()}<button class="hb" data-a="opcoes" title="Opções e definições" aria-label="Opções">⚙️</button><button class="hb av" data-a="go" data-v="perfil" title="O meu perfil" aria-label="O meu perfil">${avatar(u)}</button></header>${mapfab}<main class="${mm&&peekMini?'mini':''}">${mm?'<div class="handle" data-a="peek" title="Puxa para minimizar ou mostrar o mapa completo" aria-label="Minimizar ou expandir"></div>':''}${body(u)}</main><div class="bn">${nv.map(n=>`<button class="${tab===n[0]?'on':''}" data-a="go" data-v="${n[0]}"><svg viewBox="0 0 24 24"><path d="${IC[n[0]]}"/></svg>${n[1]}</button>`).join('')}</div>`;
   {const mm=['track','rota'].includes(V.name);$('#app').classList.toggle('mapmode',mm);if(mm){const m=$('#map');if(m)$('#app').insertBefore(m,$('main'))}}{const k=u.id+V.name+(V.id||'');$('#app').classList.toggle('noanim',k===lastKey);lastKey=k}sig=sigf();afterRender();
 }
 
 /* ---------- Mapa ---------- */
 const MAPA_URL='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const MAPA_ATR='© OpenStreetMap colaboradores';
-const MAPA_RESERVA='https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-let usaReserva=localStorage.getItem('mapaReserva')==='1';
+const MAPA_RESERVA='https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+const MAPA_RESERVA_ATR='Esri, HERE, Garmin, FAO, NOAA, USGS';
+let usaReserva=localStorage.getItem('mapaReserva3')==='1';
 let tileWarn=false;
 function mkMap(c,z){map=L.map('map').setView(c,z);
-  const u=usaReserva?MAPA_RESERVA:MAPA_URL,a=usaReserva?'© OpenStreetMap © CARTO':MAPA_ATR;
+  const u=usaReserva?MAPA_RESERVA:MAPA_URL,a=usaReserva?MAPA_RESERVA_ATR:MAPA_ATR;
   const t=L.tileLayer(u,{attribution:a,maxZoom:19,subdomains:'abcd'}).addTo(map);let erros=0;
-  t.on('tileerror',()=>{erros++;if(erros>=4&&!usaReserva){usaReserva=true;localStorage.setItem('mapaReserva','1');t.setUrl(MAPA_RESERVA);t.options.attribution='© OpenStreetMap © CARTO'}
+  t.on('tileerror',()=>{erros++;if(erros>=5&&!usaReserva){usaReserva=true;localStorage.setItem('mapaReserva3','1');t.setUrl(MAPA_RESERVA);t.options.attribution=MAPA_RESERVA_ATR}
     else if(!tileWarn){tileWarn=true;toast('O mapa está a demorar a carregar. Vê a tua internet.')}})}
 function showOpt(){const o=$('#opt'),u=me()||{};
   o.innerHTML=`<div class="sheet">
@@ -621,6 +627,8 @@ function showOpt(){const o=$('#opt'),u=me()||{};
     <button class="ghost" data-a="notif" style="margin:0 0 14px">🔔 Ativar notificações e som</button>
     <p class="secmini">Aparência</p>
     <button class="ghost" data-a="tema" style="margin:0 0 14px">🌙 Modo escuro / claro</button>
+    <p class="secmini">Mapa</p>
+    <button class="ghost" data-a="resetMapa" style="margin:0 0 14px">🗺️ Repor mapa padrão</button>
     <p class="secmini">Ajuda</p>
     <button class="ghost" data-a="go" data-v="termos" style="margin:0 0 8px">📄 Termos e privacidade</button>
     <button class="ghost" data-a="sair" style="margin:0 0 14px">🚪 Sair da conta</button>
@@ -743,6 +751,7 @@ function act(a,d){
       sb.from('pagamentos').insert(r).then(x=>{if(x.error)return toast('Erro: '+x.error.message);(D.pags=D.pags||[]).push({...r,estado:'pendente'});toast('Referência gerada ✅ Paga e anexa o comprovativo.');V={name:'planos'};render()});return;}
     case'admConf':case'admRec':{const novo=a==='admConf'?'pago':'cancelado';
       sb.from('pagamentos').update({estado:novo}).eq('id',d.id).then(x=>{if(x.error)return toast('Erro: '+x.error.message);const p=(D.pags||[]).find(q=>q.id===d.id);if(p)p.estado=novo;toast(novo==='pago'?'Pagamento confirmado ✅ Plano ativado.':'Pagamento recusado.');render()});return;}
+    case'resetMapa':localStorage.removeItem('mapaReserva3');usaReserva=false;toast('Mapa reposto. Abre o acompanhamento de novo.');return;
     case'tema':tema(document.documentElement.dataset.theme==='dark'?'claro':'dark');return;
     case'cupaoPara':PRESET_EMP=d.id;V={name:'cupoes'};return render();
     case'aprovarEmp':sb.rpc('aprovar_empresa',{p_id:d.id}).then(x=>{if(x.error)return toast('Erro: '+x.error.message);const e=D.users.find(q=>q.id===d.id);if(e)e.aprovada=true;toast('Empresa aprovada ✅');pull();render()});return;
