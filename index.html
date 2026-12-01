@@ -611,7 +611,7 @@ const MAPA_ATR='© OpenStreetMap colaboradores';
 const MAPA_RESERVA='https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
 const MAPA_RESERVA_ATR='Esri, HERE, Garmin, FAO, NOAA, USGS';
 let usaReserva=localStorage.getItem('mapaReserva3')==='1';
-let tileWarn=false;
+let tileWarn=false,tileWarn2=false;
 function mkMap(c,z){map=L.map('map').setView(c,z);
   const u=usaReserva?MAPA_RESERVA:MAPA_URL,a=usaReserva?MAPA_RESERVA_ATR:MAPA_ATR;
   const t=L.tileLayer(u,{attribution:a,maxZoom:19,subdomains:'abcd'}).addTo(map);let erros=0;
@@ -650,7 +650,11 @@ function afterRender(){
   if(V.name==='mapa'&&$('#map')){mkMap([-8.839,13.289],12);mapaEmp()}
   if(V.name==='local'){mkMap([-8.839,13.289],13);map.on('click',e=>setPick(e.latlng.lat,e.latlng.lng));if(pick)setPick(pick.lat,pick.lng)}
   if(V.name==='track'||V.name==='rota'){const o=ord(V.id);mkMap([o.lat,o.lng],15);
-    mk.d=L.marker([o.lat,o.lng],{icon:dotIco(corAleatoria(o.id))}).addTo(map).bindPopup('Local de entrega');upd(true);if(V.name==='rota'&&!D.track[o.id]&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>setTrack(o.id,p.coords.latitude,p.coords.longitude),()=>toast('Ativa a localização para aparecer no mapa.'),{enableHighAccuracy:true})}
+    mk.d=L.marker([o.lat,o.lng],{icon:dotIco(corAleatoria(o.id))}).addTo(map).bindPopup('Local de entrega');upd(true);
+    if(V.name==='rota'){
+      if(!D.track[o.id]&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>setTrack(o.id,p.coords.latitude,p.coords.longitude),()=>toast('Ativa a localização para aparecer no mapa.'),{enableHighAccuracy:true});
+      if(o.estado==='em_rota')garantirGps(o);
+    }}
 }
 const ico=(e,c)=>L.divIcon({className:'',html:`<div class="pin" style="border-color:${c||'#0F1512'}">${e}</div>`,iconSize:[26,26],iconAnchor:[13,13]});
 const dropIco=(e,c)=>L.divIcon({className:'',html:`<div class="drop"><i style="background:${c||'#E5533D'}"></i><span>${e}</span></div>`,iconSize:[30,38],iconAnchor:[15,36],popupAnchor:[0,-34]});
@@ -686,6 +690,13 @@ function upd(fit){const t=D.track[V.id];if(!map||!t||!mk.d)return;const ll=[t.la
 /* ---------- GPS do motoboy ---------- */
 function setTrack(id,la,lo){load();D.track[id]={lat:la,lng:lo,t:Date.now()};if(Date.now()-lastPush>3000){lastPush=Date.now();save()}if(V.name==='rota'&&V.id===id)upd()}
 function stopGps(){if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}if(simId){clearInterval(simId);simId=null}}
+function garantirGps(o){
+  if(watchId!==null||simId!==null)return;
+  if(!navigator.geolocation)return;
+  watchId=navigator.geolocation.watchPosition(p=>setTrack(o.id,p.coords.latitude,p.coords.longitude),
+    ()=>{if(!tileWarn2){tileWarn2=true;toast('O GPS parou. Ativa a localização ou usa Simular movimento.')}},
+    {enableHighAccuracy:true,maximumAge:2000})
+}
 function iniciar(o){
   o.estado='em_rota';save();stopGps();
   if(!navigator.geolocation){toast('Sem GPS neste aparelho. Usa a simulação.');return}
@@ -793,6 +804,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 
 /* ---------- Atualização automática (como se fosse tempo real) ---------- */
 function refresh(){
+  if(V.name==='rota'){const o=ord(V.id);if(o&&o.estado==='em_rota')garantirGps(o)}
   if(map&&['track','rota'].includes(V.name)){const o=ord(V.id);upd();const m=$('#msgs');if(m&&o)m.innerHTML=chatHtml(o,V.name==='track'?'cliente':'motoboy');if(V.name==='track'&&o){$('#st').textContent=ES[o.estado];$('#sp').innerHTML=stepper(o);$('#ti').innerHTML='<b>'+etaTxt(o)+'</b>'}
     if(o&&o.estado==='entregue'){toast('🎉 Pedido entregue! Bom proveito.');confetti();V={name:'pedidos'};render()}}
   else if(map&&V.name==='equipa'){if(sigf()!==sig&&!typing())render();else frota()}else if(V.name==='chat'){const o=ord(V.id),m=$('#msgs');if(o&&m&&me()){const n=String((o.chat||[]).length);if(m.dataset.n!==n){m.dataset.n=n;m.innerHTML=chatHtml(o,me().role);m.scrollTop=m.scrollHeight}}}
