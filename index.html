@@ -162,6 +162,15 @@ header .av{padding:0;background:none}header .av .avt{width:38px;height:38px;bord
   .mapmode main{left:50%!important;right:auto!important;transform:translateX(-50%);width:100%;max-width:480px}
   main,.auth{max-width:460px}
 }
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.gcard{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 1px 4px #0002;cursor:pointer;transition:transform .15s}
+.gcard:active{transform:scale(.97)}
+.gimg{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:var(--line)}
+.gimg.ph{display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;font-weight:800}
+.gbody{padding:9px 11px 11px}.gbody b{display:block;font-size:13.5px;line-height:1.3;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbody .gsub{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbody .gprice{font-weight:800;color:var(--ink);font-size:14px}
+.pdimg{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:18px;background:var(--line);margin-bottom:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -302,7 +311,8 @@ function catChips(){const cats=[...new Set(D.users.filter(e=>e.role==='empresa'&
 function listaEmp(){const u=me()||{},q=(SEARCH||'').toLowerCase();
   const ped=id=>D.orders.filter(o=>o.empId===id&&o.cliId===u.id).length;
   const es=D.users.filter(x=>x.role==='empresa'&&ativa(x.id)&&x.nome.toLowerCase().includes(q)&&(!CATF||x.categoria===CATF)).sort((a,b)=>((NV[nivel(b.id)]||0)-(NV[nivel(a.id)]||0))||(ped(b.id)-ped(a.id)));
-  return es.length?es.map(e=>`<div class="card row"><div class="prod">${avatar(e)}<div><b>${esc(e.nome)}</b> ${badge(e.id)}${ped(e.id)>=3?'<span class="tag fav">❤ Favorita</span>':''}<small>${D.products.filter(p=>p.empId===e.id).length} produtos${nota(e.id)}</small></div></div><button class="pri" data-a="go" data-v="loja" data-id="${e.id}">Ver loja</button></div>`).join(''):'<p class="empty">Nenhuma empresa encontrada.</p>'}
+  const card=e=>`<div class="gcard" data-a="go" data-v="loja" data-id="${e.id}">${e.foto?`<img class="gimg" src="${esc(e.foto)}" loading="lazy" alt="">`:`<div class="gimg ph" style="background:linear-gradient(135deg,#FFD02E,#FF9F1C)">${esc((e.nome.trim()[0]||'?').toUpperCase())}</div>`}<div class="gbody"><b>${esc(e.nome)}</b><span class="gsub">${D.products.filter(p=>p.empId===e.id).length} produtos${nota(e.id)}</span>${badge(e.id)}${ped(e.id)>=3?' <span class="tag fav">❤ Favorita</span>':''}</div></div>`;
+  return es.length?`<div class="grid2">${es.map(card).join('')}</div>`:'<p class="empty">Nenhuma empresa encontrada.</p>'}
 const capa=()=>`<div class="capa"><svg viewBox="0 0 400 200"><defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ffffff1c"/></pattern></defs><rect width="400" height="200" fill="url(#g)"/><path d="M20 175 C110 175 90 50 200 80 S320 135 380 28" fill="none" stroke="#35E08C" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12" class="dash"/><circle cx="380" cy="28" r="8" fill="#fff"/><circle cx="380" cy="28" r="8" fill="none" stroke="#fff" class="pulse"/><text font-size="30" text-anchor="middle" dy="10">🛵<animateMotion dur="6s" repeatCount="indefinite" path="M20 175 C110 175 90 50 200 80 S320 135 380 28"/></text></svg><div class="chip c1">📍 Mapa em tempo real</div><div class="chip c2">📦 Catálogos</div><div class="chip c3">⚡ Entrega rápida</div><div class="ct">${logo(58)}<div><span class="wm big">Kamba<b>Express</b></span><p>Entregas no ponto exato, com o motoboy a chegar em tempo real.</p></div></div></div>`;
 const recView=()=>`<div class="auth">${capa()}<div class="card"><b>Define a nova senha</b><input id="ns" type="password" placeholder="Nova senha (mín. 8, com letras e números)"><button class="pri" data-a="novaSenha">Guardar senha</button></div></div>`;
 function confetti(){for(let i=0;i<28;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:${['#FFD02E','#2457F5','#12A150','#F25C54'][i%4]};animation-delay:${Math.random()*.4}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),2300)}}
@@ -556,13 +566,16 @@ function body(u){
   if(u.role==='cliente'){
     if(v==='home')return `<h2>Empresas</h2><input id="busca" class="busca" placeholder="🔍 Pesquisar empresa…" value="${esc(SEARCH)}">${catChips()}<div id="lista">${listaEmp()}</div>${destaques()}`;
     if(v==='loja'){const ps=D.products.filter(p=>p.empId===V.id);const t=cart.reduce((s,i)=>s+i.preco*i.q,0);
-      return `<button class="ghost" data-a="go" data-v="home">Voltar</button><h2 class="lh">${avatar(E(V.id))} ${esc(nomeDe(V.id))}</h2>${E(V.id).aberta===false||!ativa(V.id)?'<div class="card"><b>Loja indisponível</b><small>Volta mais tarde.</small></div>':`<p class="hint">Taxa de entrega: ${kz(E(V.id).taxa||0)}</p>`}`+(ps.length?ps.map(p=>`<div class="card row">${pinfo(p)}<button class="pri" data-a="add" data-id="${p.id}">Adicionar ao pedido</button></div>`).join(''):'<p class="empty">Esta empresa ainda não tem produtos.</p>')+
+      const pcard=p=>`<div class="gcard" data-a="go" data-v="produto" data-id="${p.id}">${p.img?`<img class="gimg" src="${esc(p.img)}" loading="lazy" alt="">`:'<div class="gimg ph">📦</div>'}<div class="gbody"><b>${esc(p.nome)}</b><span class="gprice">${kz(p.preco)}</span></div></div>`;
+      return `<button class="ghost" data-a="go" data-v="home">Voltar</button><h2 class="lh">${avatar(E(V.id))} ${esc(nomeDe(V.id))}</h2>${E(V.id).aberta===false||!ativa(V.id)?'<div class="card"><b>Loja indisponível</b><small>Volta mais tarde.</small></div>':`<p class="hint">Taxa de entrega: ${kz(E(V.id).taxa||0)}</p>`}`+(ps.length?`<div class="grid2">${ps.map(pcard).join('')}</div>`:'<p class="empty">Esta empresa ainda não tem produtos.</p>')+
       (cart.length?`<div class="card"><b>Pedido</b>${cart.map(i=>`<div class="row"><span>${i.q}× ${esc(i.nome)}</span><button class="dan sm" data-a="rem" data-id="${i.pid}">Tirar</button></div>`).join('')}<small id="txest">Entrega: ${kz(E(V.id).taxa||0)}${E(V.id).taxaKm?' (estimativa, confirma-se no mapa)':''}</small><p><b>Total ${kz(t+(E(V.id).taxa||0))}</b></p><button class="pri" data-a="go" data-v="local">Escolher local de entrega</button></div>`:'')}
+    if(v==='produto'){const p=D.products.find(x=>x.id===V.id);if(!p)return '<p class="empty">Produto não encontrado.</p>';
+      return `<button class="ghost" data-a="go" data-v="loja" data-id="${p.empId}">Voltar à loja</button>${p.img?`<img class="pdimg" src="${esc(p.img)}" alt="">`:''}<h2 style="margin:0 0 4px">${esc(p.nome)}</h2><p class="hint" style="margin:0 0 10px">${esc(p.descr||'Sem descrição.')}</p><p style="font-size:24px;font-weight:800;margin:0 0 14px">${kz(p.preco)}</p><button class="pri sun" data-a="add" data-id="${p.id}">Adicionar ao pedido</button>`}
     if(v==='local')return `<button class="ghost" data-a="go" data-v="loja" data-id="${cartEmp}">Voltar</button><h2>Onde entregamos?</h2><div id="map" class="map"></div><button class="ghost" data-a="gps">Usar a minha localização</button><p id="pk" class="hint">Toca no mapa para marcar o ponto exato.</p><input id="rf" placeholder="Referência (ex: portão azul, 2º andar)"><select id="pg"><option>Dinheiro na entrega</option><option>Multicaixa Express</option><option>TPA na entrega</option></select><button class="pri sun" data-a="confirmar">Confirmar pedido</button>`;
     if(v==='pedidos'){const os=D.orders.filter(o=>o.cliId===u.id).reverse();return '<h2>Meus pedidos</h2>'+(os.length?os.map(o=>orderCard(o,u)).join(''):'<p class="empty">Ainda não fizeste nenhum pedido.</p>')}
     if(v==='avaliar'){const o=ord(V.id);return `<button class="ghost" data-a="go" data-v="pedidos">Voltar</button><h2>Avaliar</h2>${stars('emp','Empresa · '+esc(nomeDe(o.empId)))}<input id="ce" placeholder="O que achaste da empresa?">${o.motoId?stars('moto','Motoboy · '+esc(nomeDe(o.motoId)))+'<input id="cm2" placeholder="Comentário sobre o motoboy">':''}${stars('plat','Plataforma Kamba Express')}<input id="cp" placeholder="A tua opinião sobre a plataforma"><input id="cf" placeholder="O que falta na plataforma?"><button class="pri sun" data-a="enviarAv">Enviar avaliação</button>`}
     if(v==='mapa')return `<h2>Empresas no mapa</h2><div id="map" class="map" style="height:60vh"></div><p class="hint">Toca num marcador para ver a loja. As empresas aparecem aqui quando marcam a localização.</p>`;
-    if(v==='track'){const o=ord(V.id);return `<button class="ghost" data-a="go" data-v="pedidos">Voltar</button><h2 id="st">${ES[o.estado]}</h2><div id="sp">${stepper(o)}</div><p id="ti" style="margin:0 0 4px"><b>${etaTxt(o)}</b></p><p id="ri" class="hint" style="margin:0 0 8px"></p><button class="ghost" data-a="recentrar" style="margin-bottom:10px">📍 Calibrar / centrar mapa</button><p class="hint" style="margin:0 0 10px">${o.motoId?'Motoboy: '+esc(nomeDe(o.motoId))+'. O ponto azul é ele no mapa.':''}</p><div id="map" class="map"></div>${contacto(o.motoId)}${chatBox(o,'cliente')}`}
+    if(v==='track'){const o=ord(V.id);return `<button class="ghost" data-a="go" data-v="pedidos">Voltar</button><h2 id="st">${ES[o.estado]}</h2><div id="sp">${stepper(o)}</div><div class="card" style="margin-bottom:12px"><b>Painel da viagem</b><div class="stat" style="margin-top:8px"><div><b>${kz(o.total)}</b><small>valor</small></div><div><b id="ri2">–</b><small>distância</small></div><div><b>${etaTxt(o).replace('Chega em cerca de ','').replace('.','')||'–'}</b><small>tempo</small></div></div></div><p id="ri" class="hint" style="margin:0 0 4px"></p><p id="diag" class="hint" style="margin:0 0 8px">${diagCli(o)}</p><button class="ghost" data-a="recentrar" style="margin-bottom:10px">📍 Calibrar / centrar mapa</button><p class="hint" style="margin:0 0 10px">${o.motoId?'Motoboy: '+esc(nomeDe(o.motoId))+'. O ponto azul é ele no mapa.':''}</p><div id="map" class="map"></div>${contacto(o.motoId)}${chatBox(o,'cliente')}`}
   }
   if(u.role==='empresa'){
     if(v==='home'){const os=D.orders.filter(o=>o.empId===u.id).reverse();const hoje=os.filter(o=>new Date(o.criado||0).toDateString()===new Date().toDateString());
@@ -582,7 +595,7 @@ function body(u){
     if(v==='home'){const os=D.orders.filter(o=>o.motoId===u.id&&ATIVOS.includes(o.estado));return `<h2>As minhas entregas</h2><div class="card row"><div><b>${lblM(u)}</b><small>${stM(u)==='entrega'?'A entregar agora':'Toca para mudar o teu estado'}</small></div><button class="pri sun sm" data-a="disp">${u.status==='disponivel'?'Ficar indisponível':'Ficar disponível'}</button></div>`+(os.length?os.map(o=>orderCard(o,u)).join(''):'<p class="empty">Nenhuma entrega atribuída. Quando a empresa te atribuir uma, aparece aqui.</p>')}
     if(v==='hist'){const os=D.orders.filter(o=>o.motoId===u.id&&['entregue','falhou'].includes(o.estado)).reverse();return `<h2>Histórico</h2><div class="card"><b>${os.filter(o=>o.estado==='entregue').length}</b> entregas concluídas</div>`+(os.length?os.map(o=>orderCard(o,{role:'x'})).join(''):'<p class="empty">Ainda não concluíste entregas.</p>')}
     if(v==='rota'){const o=ord(V.id);return `<button class="ghost" data-a="go" data-v="home">Voltar</button><h2>Entrega para ${esc(nomeDe(o.cliId))}</h2><button class="ghost" data-a="recentrar" style="margin-bottom:10px">📍 Calibrar / centrar mapa</button><div id="map" class="map"></div>
-      <p id="ri" class="hint"></p><div class="card"><b>Estado da entrega</b><p><span class="tag ${o.estado}">${ES[o.estado]}</span> <b>${etaTxt(o)}</b></p>
+      <div class="card" style="margin-bottom:12px"><b>Painel da viagem</b><div class="stat" style="margin-top:8px"><div><b>${kz(o.total)}</b><small>valor</small></div><div><b id="ri2">–</b><small>distância</small></div><div><b>${etaTxt(o).replace('Chega em cerca de ','').replace('.','')||'–'}</b><small>tempo</small></div></div></div><p id="ri" class="hint"></p><p id="diag" class="hint">${diagMoto()}</p><div class="card"><b>Estado da entrega</b><p><span class="tag ${o.estado}">${ES[o.estado]}</span> <b>${etaTxt(o)}</b></p>
       <button class="ghost" data-a="est" data-v="recolhido">1. Recolhi o pedido</button>
       <button class="pri" style="margin-top:8px" data-a="iniciar">2. Em trânsito (ligar GPS)</button>
       <p class="hint" style="margin:10px 0 4px">Avisar o cliente: chego em</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap">${[5,10,15,20,30].map(m=>`<button class="ghost sm" style="width:auto;margin:0" data-a="eta" data-v="${m}">${m} min</button>`).join('')}</div>
@@ -679,7 +692,7 @@ function rota(ll){const d=mk.d.getLatLng(),a=[ll,[d.lat,d.lng]];
     const r=j.routes&&j.routes[0];if(!r||!map||!mk.l)return;
     mk.road=true;mk.l.setStyle({dashArray:null});mk.l.setLatLngs(r.geometry.coordinates.map(c=>[c[1],c[0]]));
     steps=(r.legs&&r.legs[0]&&r.legs[0].steps)||[];stepIdx=0;
-    mk.min=Math.max(1,Math.round(r.duration/60));const i=$('#ri');if(i)i.textContent=(r.distance/1000).toFixed(1)+' km · cerca de '+mk.min+' min pela estrada'}).catch(()=>{})}
+    mk.min=Math.max(1,Math.round(r.duration/60));const i=$('#ri');if(i)i.textContent=(r.distance/1000).toFixed(1)+' km · cerca de '+mk.min+' min pela estrada';const i2=$('#ri2');if(i2)i2.textContent=(r.distance/1000).toFixed(1)+' km'}).catch(()=>{})}
 function upd(fit){const t=D.track[V.id];if(!map||!t||!mk.d)return;const ll=[t.lat,t.lng];
   const o2=ord(V.id),vc=vehCor(E(o2.motoId)),pv=prevPos[V.id],br=pv?bearingDeg(pv[0],pv[1],ll[0],ll[1]):0;prevPos[V.id]=ll;
   if(mk.m){mk.m.setLatLng(ll);mk.m.setIcon(navIco(vc,br))}else{mk.m=L.marker(ll,{icon:navIco(vc,br)}).addTo(map).bindPopup('Motoboy');fit=true}
@@ -688,15 +701,24 @@ function upd(fit){const t=D.track[V.id];if(!map||!t||!mk.d)return;const ll=[t.la
   else map.panInside(ll,{padding:[36,36],paddingTopLeft:[36,36],paddingBottomRight:[36,Math.round(innerHeight*(peekMini?.2:.48))]})}
 
 /* ---------- GPS do motoboy ---------- */
-function setTrack(id,la,lo){load();D.track[id]={lat:la,lng:lo,t:Date.now()};if(Date.now()-lastPush>3000){lastPush=Date.now();save()}if(V.name==='rota'&&V.id===id)upd()}
+let gpsRecebido=0,gpsEnviado=0,gpsUltimoErro='';
+function setTrack(id,la,lo){load();D.track[id]={lat:la,lng:lo,t:Date.now()};gpsRecebido++;
+  if(Date.now()-lastPush>3000){lastPush=Date.now();gpsEnviado++;save()}
+  if(V.name==='rota'&&V.id===id){upd();const d=$('#diag');if(d)d.innerHTML=diagMoto()}}
 function stopGps(){if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}if(simId){clearInterval(simId);simId=null}}
 function garantirGps(o){
   if(watchId!==null||simId!==null)return;
-  if(!navigator.geolocation)return;
+  if(!navigator.geolocation){gpsUltimoErro='Este navegador não tem GPS.';return}
   watchId=navigator.geolocation.watchPosition(p=>setTrack(o.id,p.coords.latitude,p.coords.longitude),
-    ()=>{if(!tileWarn2){tileWarn2=true;toast('O GPS parou. Ativa a localização ou usa Simular movimento.')}},
+    e=>{gpsUltimoErro={1:'Permissão de localização negada.',2:'Posição indisponível (ativa o GPS do telemóvel).',3:'Demorou demasiado a responder.'}[e.code]||e.message;
+      const d=$('#diag');if(d)d.innerHTML=diagMoto();
+      if(!tileWarn2){tileWarn2=true;toast('O GPS parou: '+gpsUltimoErro)}},
     {enableHighAccuracy:true,maximumAge:2000})
 }
+function diagMoto(){const ativo=watchId!==null||simId!==null;
+  return `📡 GPS ${ativo?'ativo ✅':'inativo ❌'} · recebidos ${gpsRecebido} · enviados ${gpsEnviado}${gpsUltimoErro?' · ⚠️ '+esc(gpsUltimoErro):''}`}
+function diagCli(o){const t=D.track[o.id];if(!t)return'📡 Ainda sem localização do motoboy.';
+  const s=Math.round((Date.now()-t.t)/1000);return `📡 Última posição recebida há ${s<2?'instantes':s+'s'}`}
 function iniciar(o){
   o.estado='em_rota';save();stopGps();
   if(!navigator.geolocation){toast('Sem GPS neste aparelho. Usa a simulação.');return}
@@ -724,7 +746,7 @@ function act(a,d){
     case'fechar':{const o=$('#opt');o.classList.remove('open');setTimeout(()=>{if(!o.classList.contains('open'))o.style.display='none'},280);return;}
     case'sair':stopGps();return sair();
     case'go':{if(d.v==='avaliar'||d.v==='avalia')RV={emp:0,moto:0,plat:0};V={name:d.v,id:d.id||V.id};if(d.v==='loja'&&cartEmp!==d.id){cart=[];cartEmp=d.id}return render();}
-    case'add':{if(E(cartEmp).aberta===false||!ativa(cartEmp))return toast('Esta loja está indisponível.');const p=D.products.find(x=>x.id===d.id);const i=cart.find(x=>x.pid===p.id);if(i)i.q++;else cart.push({pid:p.id,nome:p.nome,preco:p.preco,q:1});return render();}
+    case'add':{if(E(cartEmp).aberta===false||!ativa(cartEmp))return toast('Esta loja está indisponível.');const p=D.products.find(x=>x.id===d.id);const i=cart.find(x=>x.pid===p.id);if(i)i.q++;else cart.push({pid:p.id,nome:p.nome,preco:p.preco,q:1});toast('🛒 '+p.nome+' adicionado ao pedido.');if(V.name==='produto')V={name:'loja',id:cartEmp};return render();}
     case'rem':cart=cart.filter(x=>x.pid!==d.id);return render();
     case'gps':return navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>setPick(p.coords.latitude,p.coords.longitude),()=>toast('Não consegui a tua localização. Marca no mapa.'),{enableHighAccuracy:true}):toast('Sem GPS. Marca no mapa.');
     case'confirmar':{if(!pick)return toast('Marca o local de entrega no mapa.');
@@ -805,7 +827,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 /* ---------- Atualização automática (como se fosse tempo real) ---------- */
 function refresh(){
   if(V.name==='rota'){const o=ord(V.id);if(o&&o.estado==='em_rota')garantirGps(o)}
-  if(map&&['track','rota'].includes(V.name)){const o=ord(V.id);upd();const m=$('#msgs');if(m&&o)m.innerHTML=chatHtml(o,V.name==='track'?'cliente':'motoboy');if(V.name==='track'&&o){$('#st').textContent=ES[o.estado];$('#sp').innerHTML=stepper(o);$('#ti').innerHTML='<b>'+etaTxt(o)+'</b>'}
+  if(map&&['track','rota'].includes(V.name)){const o=ord(V.id);upd();const m=$('#msgs');if(m&&o)m.innerHTML=chatHtml(o,V.name==='track'?'cliente':'motoboy');const dg=$('#diag');if(dg&&o)dg.innerHTML=V.name==='track'?diagCli(o):diagMoto();if(V.name==='track'&&o){$('#st').textContent=ES[o.estado];$('#sp').innerHTML=stepper(o);$('#ti').innerHTML='<b>'+etaTxt(o)+'</b>'}
     if(o&&o.estado==='entregue'){toast('🎉 Pedido entregue! Bom proveito.');confetti();V={name:'pedidos'};render()}}
   else if(map&&V.name==='equipa'){if(sigf()!==sig&&!typing())render();else frota()}else if(V.name==='chat'){const o=ord(V.id),m=$('#msgs');if(o&&m&&me()){const n=String((o.chat||[]).length);if(m.dataset.n!==n){m.dataset.n=n;m.innerHTML=chatHtml(o,me().role);m.scrollTop=m.scrollHeight}}}
   else if($('#supmsgs')){const el=$('#supmsgs'),uid2=el.dataset.uid,n2=String(suporteMsgs(uid2).length);if(el.dataset.n!==n2){el.dataset.n=n2;el.innerHTML=suporteHtml(uid2,SESS);el.scrollTop=el.scrollHeight}}
