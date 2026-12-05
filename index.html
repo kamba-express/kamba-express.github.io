@@ -171,6 +171,9 @@ header .av{padding:0;background:none}header .av .avt{width:38px;height:38px;bord
 .gbody .gsub{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gbody .gprice{font-weight:800;color:var(--ink);font-size:14px}
 .pdimg{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:18px;background:var(--line);margin-bottom:12px}
+@media print{.no-print,header,.bn,.mapfab,#toast{display:none!important}body{background:#fff}.recibo{box-shadow:none;border:1px solid #ddd}}
+.recibo .rtop{display:flex;align-items:center;gap:10px;margin-bottom:6px}.recibo small{color:var(--mut)}
+.rline{border-top:1px dashed var(--line);margin:10px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -445,6 +448,24 @@ const contasHtml=()=>{const cs=D.users.filter(x=>x.role==='cliente');
  return `<h2>Clientes (${cs.length})</h2>`+(cs.length?cs.map(c=>`<div class="card"><div class="row"><b>${esc(c.nome)}</b><span class="tag">Nível ${nivelInfo(c.pontos).n}</span></div><small>${esc(c.tel||'-')} · ${D.orders.filter(o=>o.cliId===c.id).length} pedidos · ${c.pontos||0} pts</small></div>`).join(''):'<p class="empty">Ainda não há clientes registados.</p>')};
 const empresasPend=()=>{const pe=D.users.filter(x=>x.role==='empresa'&&x.aprovada===false);
  return `<h2>Empresas por aprovar (${pe.length})</h2>`+(pe.length?pe.map(e=>`<div class="card"><b>${esc(e.nomeCom||e.nome)}</b><small>NIF ${esc(e.nif||'-')} · ${esc(e.categoria||'-')} · ${esc(e.provincia||'-')}, ${esc(e.municipio||'-')}</small><small>${esc(e.morada||'')}${e.horario?' · '+esc(e.horario):''}</small><small>Responsável: ${esc(e.nome)} · ${esc(e.tel||'')}</small><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${e.docPath?`<button class="ghost sm" style="width:auto;margin:0" data-a="verDoc" data-path="${esc(e.docPath)}">📄 Ver documento</button>`:'<small>Sem documento</small>'}<button class="pri sun sm" style="width:auto" data-a="aprovarEmp" data-id="${e.id}">Aprovar</button><button class="dan" data-a="recusarEmp" data-id="${e.id}">Recusar</button></div></div>`).join(''):'<p class="empty">Sem empresas por aprovar.</p>');};
+const reciboHtml=o=>{const dt=new Date(o.criado||Date.now());
+  return `<button class="ghost no-print" data-a="go" data-v="${me().role==='empresa'?'home':'pedidos'}">Voltar</button>
+<div class="card recibo"><div class="rtop">${logo(40)}<div><b class="wm" style="color:var(--ink)">Kamba<span style="color:#B8860B">Express</span></b><small>Recibo de entrega</small></div></div>
+<small>Nº ${esc(o.id.slice(0,8).toUpperCase())} · ${dt.toLocaleDateString('pt-PT')} ${dt.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}</small>
+<div class="rline"></div>
+<div class="row"><small>Empresa</small><b>${esc(nomeDe(o.empId))}</b></div>
+<div class="row"><small>Cliente</small><b>${esc(nomeDe(o.cliId))}</b></div>
+${o.motoId?`<div class="row"><small>Motoboy</small><b>${esc(nomeDe(o.motoId))}</b></div>`:''}
+<div class="rline"></div>
+${o.items.map(i=>`<div class="row"><small>${i.q}× ${esc(i.nome)}</small><small>${kz(i.preco*i.q)}</small></div>`).join('')}
+<div class="row"><small>Taxa de entrega</small><small>${kz(o.taxa||0)}</small></div>
+<div class="rline"></div>
+<div class="row" style="font-size:19px"><b>Total</b><b>${kz(o.total)}</b></div>
+<small>Pagamento: ${esc(o.pag||'-')}${o.ref?' · Ref: '+esc(o.ref):''}</small>
+<div class="rline"></div>
+<small style="text-align:center;display:block">Obrigado por usares o Kamba Express 💛</small>
+</div>
+<button class="pri sun no-print" data-a="imprimirRecibo">🖨️ Imprimir / Guardar PDF</button>`};
 const authView=()=>`<div class="auth">${capa()}${LINK()&&E(LINK()).nome?`<div class="card"><b>${esc(E(LINK()).nome)}</b><small>Entra ou cria a tua conta para fazer o pedido.</small></div>`:''}
 <div class="card">${reg?regHtml():`<input id="email" type="email" placeholder="Email"><input id="senha" type="password" placeholder="Senha"><button class="pri" data-a="login">Entrar</button>`}${reg?'':'<button class="ghost" data-a="esqueci">Esqueci a minha senha</button>'}<button class="ghost" data-a="toggleReg">${reg?'Já tenho conta':'Criar conta nova'}</button></div>
 <p class="legal"><span data-a="go" data-v="termos">Termos e privacidade</span> · <span data-a="go" data-v="termos">Licença de utilização</span></p>
@@ -545,12 +566,13 @@ const navs={cliente:[['home','Empresas'],['mapa','Mapa'],['pedidos','Meus pedido
 function orderCard(o,u){const chatBtn=['cancelado','recusado'].includes(o.estado)?'':`<button class="ghost" data-a="go" data-v="chat" data-id="${o.id}">💬 Conversa</button>`;
   const its=o.items.map(i=>`${i.q}× ${esc(i.nome)}`).join(', ');
   let act='';
-  if(u.role==='cliente'&&o.estado==='novo')act=`<button class="dan" data-a="cancelar" data-id="${o.id}">Cancelar pedido</button>`;if(u.role==='cliente'&&o.estado==='entregue')act=o.nota?`<small>Avaliaste ${'★'.repeat(o.nota)} · obrigado!</small>`:`<button class="pri sun" data-a="go" data-v="avaliar" data-id="${o.id}">⭐ Avaliar</button>`;if(u.role==='cliente'&&ATIVOS.includes(o.estado))act=`<button class="pri sm" data-a="go" data-v="track" data-id="${o.id}">Acompanhar</button>`;
+  if(u.role==='cliente'&&o.estado==='novo')act=`<button class="dan" data-a="cancelar" data-id="${o.id}">Cancelar pedido</button>`;if(u.role==='cliente'&&o.estado==='entregue')act=(o.nota?`<small>Avaliaste ${'★'.repeat(o.nota)} · obrigado!</small>`:`<button class="pri sun" data-a="go" data-v="avaliar" data-id="${o.id}">⭐ Avaliar</button>`)+` <button class="ghost sm" style="width:auto;margin:4px 0 0" data-a="go" data-v="recibo" data-id="${o.id}">🧾 Ver recibo</button>`;if(u.role==='cliente'&&ATIVOS.includes(o.estado))act=`<button class="pri sm" data-a="go" data-v="track" data-id="${o.id}">Acompanhar</button>`;
   if(u.role==='empresa'){
     if(o.estado==='novo')act=`<button class="pri sm" data-a="aceitar" data-id="${o.id}">Aceitar</button> <button class="dan" data-a="recusar" data-id="${o.id}">Recusar</button>`;
     if(o.estado==='aceite'){const ms=D.users.filter(x=>x.role==='motoboy'&&x.empId===u.id);
       act=ms.length?`<select id="m-${o.id}">${ms.map(m=>`<option value="${m.id}">${esc(m.nome)} · ${lblM(m)}</option>`).join('')}</select><button class="pri sm" data-a="atribuir" data-id="${o.id}">Atribuir motoboy</button>`:'<small>Cria um motoboy no separador Motoboys.</small>'}
     if(o.motoId)act+=`<small>Motoboy: ${esc(nomeDe(o.motoId))}</small>`;
+    if(o.estado==='entregue')act+=`<button class="ghost sm" style="width:auto;margin:6px 0 0" data-a="go" data-v="recibo" data-id="${o.id}">🧾 Ver recibo</button>`;
   }
   if(u.role==='motoboy')act=`<button class="pri sm" data-a="go" data-v="rota" data-id="${o.id}">Abrir entrega</button>`;
   const quem=u.role==='cliente'?nomeDe(o.empId):nomeDe(o.cliId);
@@ -561,6 +583,7 @@ function body(u){
   const v=V.name;
   if(v==='perfil')return perfilHtml(u);
   if(v==='termos')return '<button class="ghost" data-a="go" data-v="home">← Voltar</button>'+termosBody();
+  if(v==='recibo'){const o=ord(V.id);return o?reciboHtml(o):'<p class="empty">Recibo não encontrado.</p>'}
   if(v==='chat'){const o=ord(V.id);if(!o)return '<p class="empty">Este pedido já não está disponível.</p>';const outro=u.role==='cliente'?(o.motoId||o.empId):o.cliId;return `<button class="ghost" data-a="go" data-v="${u.role==='cliente'?'pedidos':'home'}">Voltar</button><h2>Conversa</h2><small class="hint">Pedido de ${esc(nomeDe(o.cliId))} · ${esc(nomeDe(o.empId))}${o.motoId?' · Motoboy: '+esc(nomeDe(o.motoId)):''}</small>${outro?contacto(outro):''}${chatBox(o,u.role)}`}
   if(u.role==='admin')return adminHtml(u);
   if(u.role==='cliente'){
@@ -766,6 +789,7 @@ function act(a,d){
     case'recentrar':{if(!map)return;const o=ord(V.id),t=o&&D.track[o.id];if(!o)return;if(t)map.fitBounds([[t.lat,t.lng],[o.lat,o.lng]],{paddingTopLeft:[30,30],paddingBottomRight:[30,Math.round(innerHeight*.3)],maxZoom:17});else toast('Ainda sem localização do motoboy.');return;}
     case'voz':VOZ=!VOZ;if(VOZ)fala('Navegação por voz ativada.');return render();
     case'backfillPts':sb.rpc('dar_pontos_em_atraso').then(x=>{if(x.error)return toast('Erro: '+x.error.message);toast(x.data+' pedido(s) pontuados.');pull()});return;
+    case'imprimirRecibo':window.print();return;
     case'disp':u.status=u.status==='disponivel'?'indisponivel':'disponivel';save();return render();
     case'esqueci':{const em=val('email').trim();if(!em)return toast('Escreve o teu email primeiro.');
       if(!validaEmail(em))return toast('Email inválido.');sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]}).then(r=>toast(r.error?('Não consegui enviar: '+erroAuth(r.error.message)):'Enviámos um link para o teu email. Verifica também o spam.'));return;}
