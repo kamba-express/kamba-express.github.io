@@ -181,6 +181,7 @@ header .av{padding:0;background:none}header .av .avt{width:38px;height:38px;bord
 <div id="app"></div><div id="opt"></div><div id="toast"></div>
 <style>#opt{position:fixed;inset:0;background:transparent;display:none;z-index:50;transition:background .28s}#opt.open{background:#0007}.tag.chegou,.tag.recolhido{background:#CFE0FF}.tag.falhou{background:#F6D3CC}.sheet{position:fixed;top:0;bottom:0;left:0;background:#fff;width:84%;max-width:320px;border-radius:0 22px 22px 0;padding:22px 18px;overflow-y:auto;transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:8px 0 40px #0004}#opt.open .sheet{transform:translateX(0)}.secmini{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:16px 0 6px}.secmini:first-of-type{margin-top:0}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -206,7 +207,7 @@ let D,V={name:'home'},cart=[],cartEmp=null,map=null,mk={},pick=null,watchId=null
 const SB_URL='https://autmhnjruzqguadrafez.supabase.co',SB_KEY='sb_publishable_IOjU8XmpjTrDVaH93Ie1HA_E9eWgEuC';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storage:window.sessionStorage}});
 let SESS=null,SNAP={users:{},products:{},orders:{},track:{}},seq=0,busy=0;
-D={users:[],products:[],orders:[],track:{},sub:{},pags:[],revs:[],convites:[]};
+D={users:[],products:[],orders:[],track:{},sub:{},pags:[],revs:[],convites:[],logs:[]};
 const load=()=>{};
 const me=()=>D.users.find(u=>u.id===SESS);
 const toU=r=>({id:r.id,nome:r.nome,role:r.role,tel:r.tel||'',empId:r.emp_id,taxa:r.taxa,taxaKm:r.taxa_km||0,aberta:r.aberta,criado:Date.parse(r.created_at),aprovada:r.aprovada,veiculo:r.veiculo,motivo:r.motivo_recusa,nomeCom:r.nome_comercial,nif:r.nif,categoria:r.categoria,provincia:r.provincia,municipio:r.municipio,morada:r.morada,horario:r.horario,docPath:r.documento_path,status:r.status,foto:r.foto,bio:r.bio,lat:r.lat,lng:r.lng,pontos:r.pontos||0});
@@ -221,14 +222,14 @@ function snap(){SNAP={users:{},products:{},orders:{},track:{}};
 async function pull(){
   if(busy)return;const my=seq,q=t=>sb.from(t).select('*');
   try{
-    const[pr,pd,sa]=await Promise.all([q('profiles'),q('products'),q('assinaturas')]);let od={data:[]},tr={data:[]},ms={data:[]},pg={data:[]},rr={data:[]},cv={data:[]},cu={data:[]},cuu={data:[]},sp={data:[]};
-    if(SESS)[od,tr,ms,pg,rr,cv,cu,cuu,sp]=await Promise.all([q('orders'),q('tracking'),q('messages').order('created_at'),q('pagamentos'),q('reviews'),q('convites'),q('cupoes'),q('cupoes_uso'),q('suporte').order('created_at')]);
+    const[pr,pd,sa]=await Promise.all([q('profiles'),q('products'),q('assinaturas')]);let od={data:[]},tr={data:[]},ms={data:[]},pg={data:[]},rr={data:[]},cv={data:[]},cu={data:[]},cuu={data:[]},sp={data:[]},al={data:[]};
+    if(SESS)[od,tr,ms,pg,rr,cv,cu,cuu,sp,al]=await Promise.all([q('orders'),q('tracking'),q('messages').order('created_at'),q('pagamentos'),q('reviews'),q('convites'),q('cupoes'),q('cupoes_uso'),q('suporte').order('created_at'),sb.from('admin_logs').select('*').order('created_at',{ascending:false}).limit(60)]);
     if(busy||my!==seq||[pr,pd,od,tr,ms].some(r=>r.error))return;
     const users=pr.data.map(toU),roleOf={};users.forEach(u=>roleOf[u.id]=u.role);
     const orders=od.data.map(toO);ms.data.forEach(m=>{const o=orders.find(x=>x.id===m.order_id);if(o)o.chat.push({de:roleOf[m.de],txt:m.txt,t:Date.parse(m.created_at)})});
     const track={};tr.data.forEach(t=>track[t.order_id]={lat:t.lat,lng:t.lng,t:Date.parse(t.updated_at)});
     const sub={};(sa.data||[]).forEach(a=>sub[a.emp_id]={plano:a.plano,ate:Date.parse(a.ate)});
-    D={users,products:pd.data.map(toP),orders,track,sub,pags:pg.data||[],revs:rr.data||[],convites:cv.data||[],cupoes:cu.data||[],cupUso:cuu.data||[],suporte:(sp.data||[]).map(toS)};notifs();snap();refresh();
+    D={users,products:pd.data.map(toP),orders,track,sub,pags:pg.data||[],revs:rr.data||[],convites:cv.data||[],cupoes:cu.data||[],cupUso:cuu.data||[],suporte:(sp.data||[]).map(toS),logs:al.data||[]};notifs();snap();refresh();
   }catch(e){}
 }
 function save(){
@@ -268,7 +269,7 @@ const lojaLink=id=>location.href.split('#')[0]+'#loja='+id;
 function entrar(u){const l=LINK();
   if(l&&u.role==='cliente'&&E(l).role==='empresa'){cart=[];cartEmp=l;V={name:'loja',id:l}}else V={name:'home'};return render()}
 const nomeDe=id=>(D.users.find(u=>u.id===id)||{}).nome||'';
-const sigf=()=>JSON.stringify([D.orders,D.products,D.users,D.sub,D.pags,D.revs,D.convites]);
+const sigf=()=>JSON.stringify([D.orders,D.products,D.users,D.sub,D.pags,D.revs,D.convites,(D.logs||[]).length]);
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3500)}
 
 /* ---------- Vistas ---------- */
@@ -549,7 +550,18 @@ const adminHtml=u=>{const v=V.name,pg=D.pags||[];
     return `<h2>Conversas de suporte</h2>`+(linhas.length?linhas.map(x=>`<div class="card row" data-a="go" data-v="suporteVer" data-id="${x.uid}" style="cursor:pointer"><div><b>${esc(x.nome)}</b><small>${({cliente:'Cliente',empresa:'Empresa',motoboy:'Motoboy'})[x.role]||''}</small><small>${x.last?esc(x.last.txt.slice(0,48)):''}</small></div><span>›</span></div>`).join(''):'<p class="empty">Ainda sem conversas de suporte.</p>')}
   if(v==='cupoes')return cuponsAdmin();
   if(v==='avalia'){const rs=(D.revs||[]).filter(r=>r.tipo==='plataforma').slice().reverse();return `<h2>Opiniões da plataforma</h2>`+(rs.length?rs.map(r=>`<div class="card"><div class="row"><b>${esc(nomeDe(r.de))}</b><span style="color:#FFB800">${'★'.repeat(r.nota||0)}</span></div><small>${esc(r.texto||'')}</small>${r.falta?`<small><b>Falta:</b> ${esc(r.falta)}</small>`:''}</div>`).join(''):'<p class="empty">Ainda sem opiniões.</p>')}
-  if(v==='hist'){const c=r=>D.users.filter(x=>x.role===r).length,pagos=pg.filter(p=>p.estado==='pago');return `<h2>Resumo</h2><div class="stat"><div><b>${c('cliente')}</b><small>clientes</small></div><div><b>${c('empresa')}</b><small>empresas</small></div><div><b>${c('motoboy')}</b><small>motoboys</small></div></div><div class="card"><b>Receita confirmada</b><p style="font-size:26px;margin:6px 0"><b>${kz(pagos.reduce((t,p)=>t+p.valor,0))}</b></p><small>${pagos.length} pagamentos · ${D.orders.length} pedidos</small></div><div class="card"><b>Pontos de nível</b><small>Se ativaste os níveis depois de já teres entregas feitas, corre isto uma vez para dar os pontos em falta.</small><button class="ghost" data-a="backfillPts" style="margin-top:8px">Recalcular pontos de pedidos antigos</button></div>`}
+  if(v==='hist'){const c=r=>D.users.filter(x=>x.role===r).length,pagos=pg.filter(p=>p.estado==='pago');
+    const emps=D.users.filter(x=>x.role==='empresa'),empAp=emps.filter(x=>x.aprovada!==false).length,empPend=emps.length-empAp;
+    const hoje=new Date().toDateString(),pedHoje=D.orders.filter(o=>new Date(o.criado||0).toDateString()===hoje).length;
+    const emCurso=D.orders.filter(o=>ATIVOS.includes(o.estado)||o.estado==='novo'||o.estado==='aceite').length;
+    const pendPag=pg.filter(p=>['pendente','analise'].includes(p.estado)).length;
+    return `<h2>Resumo</h2>
+<div class="stat"><div><b>${c('cliente')}</b><small>clientes</small></div><div><b>${empAp}</b><small>empresas aprovadas</small></div><div><b>${c('motoboy')}</b><small>motoboys</small></div></div>
+<div class="stat"><div><b>${empPend}</b><small>empresas pendentes</small></div><div><b>${pedHoje}</b><small>pedidos hoje</small></div><div><b>${emCurso}</b><small>pedidos em curso</small></div></div>
+<div class="card"><b>Receita confirmada</b><p style="font-size:26px;margin:6px 0"><b>${kz(pagos.reduce((t,p)=>t+p.valor,0))}</b></p><small>${pagos.length} pagamentos pagos · ${pendPag} pendentes · ${D.orders.length} pedidos no total</small></div><div class="card"><b>Registo de ações do administrador</b>${(D.logs||[]).length?(D.logs||[]).slice(0,15).map(l=>{const d=l.detalhes||{};const txt={aprovar_empresa:'Aprovou a empresa '+esc(nomeDe(l.alvo_id)),rejeitar_empresa:'Recusou a empresa '+esc(nomeDe(l.alvo_id))+(d.motivo?': '+esc(d.motivo):''),criar_cupao:'Criou o cupão '+esc(d.codigo||''),sortear_cupao:'Sorteou o cupão '+esc(d.codigo||'')+' · vencedor: '+esc(d.vencedor||''),confirmar_pagamento:'Confirmou o pagamento de '+esc(nomeDe(d.emp_id))+' ('+kz(d.valor||0)+')',recusar_pagamento:'Recusou o pagamento de '+esc(nomeDe(d.emp_id))+' ('+kz(d.valor||0)+')'}[l.acao]||l.acao;return `<div class="rline"></div><small>${new Date(l.created_at).toLocaleString('pt-PT')}</small><p style="margin:2px 0">${txt}</p>`}).join(''):'<p class="empty">Ainda sem ações registadas.</p>'}</div>
+<div class="card"><b>Pedidos nos últimos 7 dias</b><canvas id="chPedidos" height="170"></canvas></div>
+<div class="card"><b>Receita por plano</b><canvas id="chReceita" height="170"></canvas></div>
+<div class="card"><b>Pontos de nível</b><small>Se ativaste os níveis depois de já teres entregas feitas, corre isto uma vez para dar os pontos em falta.</small><button class="ghost" data-a="backfillPts" style="margin-top:8px">Recalcular pontos de pedidos antigos</button></div>`}
   const card=p=>{const pl=PLANOS.find(x=>x.k===p.plano)||{},aberto=['pendente','analise'].includes(p.estado);return `<div class="card"><div class="row"><b>${esc(nomeDe(p.emp_id))}</b><span class="tag ${p.estado==='pago'?'entregue':p.estado==='cancelado'?'recusado':'novo'}">${({pendente:'Aguarda',analise:'Em análise',pago:'Pago',cancelado:'Recusado'})[p.estado]}</span></div><small>${pl.n} · ${pl.t} · <b>${kz(p.valor)}</b> · ${esc(p.metodo||'')}${p.cupao?' · cupão '+esc(p.cupao):''}</small><small>Ref: <b>${esc(p.ref)}</b></small>${p.ia?`<small>🤖 ${esc(p.ia.decisao==='pago'?'Aprovado pela IA: ':p.ia.decisao==='cancelado'?'Recusado pela IA: ':'IA pede análise: ')+esc(p.ia.motivo||'')}</small>`:''}${p.comprovativo?`<a class="ghost" target="_blank" href="${esc(p.comprovativo)}">🧾 Ver comprovativo</a>`:'<small>Sem comprovativo ainda.</small>'}${aberto?`<div class="row" style="gap:8px;margin-top:8px"><button class="pri sun" data-a="admConf" data-id="${p.id}">Confirmar</button><button class="dan" data-a="admRec" data-id="${p.id}">Recusar</button></div>`:''}</div>`};
   const pend=pg.filter(p=>['pendente','analise'].includes(p.estado)).slice().reverse(),feitos=pg.filter(p=>!['pendente','analise'].includes(p.estado)).slice().reverse().slice(0,10);
   return empresasPend()+`<h2>Pagamentos</h2>`+(pend.length?pend.map(card).join(''):'<p class="empty">Sem pagamentos pendentes.</p>')+(feitos.length?`<h3 class="sec">Recentes</h3>`+feitos.map(card).join(''):'')};
@@ -681,7 +693,23 @@ function frota(fit){if(!map)return;if(!mk.g)mk.g=L.layerGroup().addTo(map);mk.g.
     L.marker([o.lat,o.lng],{icon:dotIco(corAleatoria(o.id))}).addTo(mk.g).bindPopup(esc(nomeDe(o.cliId)));pts.push([o.lat,o.lng]);
     if(t){const pv=prevFrota[o.id],br=pv?bearingDeg(pv[0],pv[1],t.lat,t.lng):0;prevFrota[o.id]=[t.lat,t.lng];L.marker([t.lat,t.lng],{icon:navIco(vehCor(E(o.motoId)),br)}).addTo(mk.g).bindPopup(esc(nomeDe(o.motoId))+' · '+ES[o.estado]).bindTooltip(esc(nomeDe(o.motoId)),{permanent:true,direction:'top',offset:[0,-24],className:'lbl'});L.polyline([[t.lat,t.lng],[o.lat,o.lng]],{color:'#35E08C',weight:4,dashArray:'1 9',lineCap:'round'}).addTo(mk.g);pts.push([t.lat,t.lng])}});
   if(fit&&pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:16})}
+let chPed=null,chRec=null;
+function desenharGraficos(){
+  const cp=$('#chPedidos');
+  if(cp){const dias=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);dias.push(d)}
+    const labels=dias.map(d=>d.toLocaleDateString('pt-PT',{weekday:'short'}));
+    const dados=dias.map(d=>D.orders.filter(o=>new Date(o.criado||0).toDateString()===d.toDateString()).length);
+    if(chPed)chPed.destroy();
+    chPed=new Chart(cp,{type:'bar',data:{labels,datasets:[{data:dados,backgroundColor:'#FFC21A',borderRadius:6}]},
+      options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});}
+  const cr=$('#chReceita');
+  if(cr){const porPlano={basico:0,pro:0,premium:0};(D.pags||[]).forEach(p=>{if(p.estado==='pago'&&porPlano[p.plano]!=null)porPlano[p.plano]+=p.valor});
+    if(chRec)chRec.destroy();
+    chRec=new Chart(cr,{type:'bar',data:{labels:['Básico','Pro','Premium'],datasets:[{data:[porPlano.basico,porPlano.pro,porPlano.premium],backgroundColor:['#86AEFF','#6EDBA2','#FFD02E'],borderRadius:6}]},
+      options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});}
+}
 function afterRender(){
+  if(V.name==='hist'&&(me()||{}).role==='admin')setTimeout(desenharGraficos,0);
   if(V.name==='equipa'&&$('#map')){mkMap([-8.839,13.289],12);frota(true)}
   if(V.name==='mapa'&&$('#map')){mkMap([-8.839,13.289],12);mapaEmp()}
   if(V.name==='local'){mkMap([-8.839,13.289],13);map.on('click',e=>setPick(e.latlng.lat,e.latlng.lng));if(pick)setPick(pick.lat,pick.lng)}
@@ -807,7 +835,7 @@ function act(a,d){
       const r={id:uid(),emp_id:u.id,plano:p.k,valor:Math.round(p.p*(100-PAY.pct)/100),ref:'KX'+Math.floor(100000+Math.random()*900000),metodo:PAY.metodo,cupao:PAY.cupao};
       sb.from('pagamentos').insert(r).then(x=>{if(x.error)return toast('Erro: '+x.error.message);(D.pags=D.pags||[]).push({...r,estado:'pendente'});toast('Referência gerada ✅ Paga e anexa o comprovativo.');V={name:'planos'};render()});return;}
     case'admConf':case'admRec':{const novo=a==='admConf'?'pago':'cancelado';
-      sb.from('pagamentos').update({estado:novo}).eq('id',d.id).then(x=>{if(x.error)return toast('Erro: '+x.error.message);const p=(D.pags||[]).find(q=>q.id===d.id);if(p)p.estado=novo;toast(novo==='pago'?'Pagamento confirmado ✅ Plano ativado.':'Pagamento recusado.');render()});return;}
+      sb.rpc('admin_confirmar_pagamento',{p_id:d.id,p_estado:novo}).then(x=>{if(x.error)return toast('Erro: '+x.error.message);const p=(D.pags||[]).find(q=>q.id===d.id);if(p)p.estado=novo;toast(novo==='pago'?'Pagamento confirmado ✅ Plano ativado.':'Pagamento recusado.');pull();render()});return;}
     case'resetMapa':localStorage.removeItem('mapaReserva3');usaReserva=false;toast('Mapa reposto. Abre o acompanhamento de novo.');return;
     case'tema':tema(document.documentElement.dataset.theme==='dark'?'claro':'dark');return;
     case'cupaoPara':PRESET_EMP=d.id;V={name:'cupoes'};return render();
