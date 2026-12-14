@@ -173,6 +173,26 @@ header .av{padding:0;background:none}header .av .avt{width:38px;height:38px;bord
 .gimg{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:var(--line)}
 .gimg.ph{display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;font-weight:800}
 .gcard{position:relative}.gcard.esgotado .gimg{opacity:.45;filter:grayscale(1)}
+/* fundo dinâmico: cor muda devagar e adapta-se ao tipo de conta */
+:root{--t1:#FFF1B8;--t2:#DCEBFF;--t3:#D9F6E4;--t4:#FFE3D2}
+body[data-role=empresa]{--t1:#DCEBFF;--t2:#E6DEFF;--t3:#FFF1B8;--t4:#D9F6E4}
+body[data-role=motoboy]{--t1:#D9F6E4;--t2:#FFF1B8;--t3:#DCEBFF;--t4:#D6F5F2}
+body[data-role=admin]{--t1:#E9DDFF;--t2:#DCEBFF;--t3:#FFDCE8;--t4:#FFF1B8}
+body{background:linear-gradient(125deg,var(--t1),var(--t2),var(--t3),var(--t4),var(--t1));background-size:400% 400%;background-attachment:fixed;animation:kxbg 24s ease infinite}
+body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 18% 22%,#FFD02E40,transparent 38%),radial-gradient(circle at 82% 28%,#2457F522,transparent 42%),radial-gradient(circle at 50% 88%,#12A15026,transparent 44%);animation:kxblob 30s ease-in-out infinite alternate;will-change:transform}
+@keyframes kxbg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes kxblob{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(4%,-3%,0) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){body,body::before{animation:none}}
+/* avisos do administrador */
+.avmodal{position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;animation:kxfade .25s both}
+.avbox{background:#fff;border-radius:22px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px #0007;border-top:6px solid var(--route)}
+.avbox.aviso{border-top-color:var(--sun)}.avbox.grave{border-top-color:#C23B27}
+.avic{font-size:42px;line-height:1}.avbox h3{margin:8px 0 6px}.avbox p{color:var(--mut);margin:0 0 16px;white-space:pre-wrap}
+@keyframes kxfade{from{opacity:0}to{opacity:1}}
+.af input,.af select,.af textarea{width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;font:inherit;background:#fff;margin-top:8px}
+.af textarea{resize:vertical}
+.chk{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px}.chk input{width:auto;margin:0}
+
 .gbody{padding:9px 11px 11px}.gbody b{display:block;font-size:13.5px;line-height:1.3;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gbody .gsub{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gbody .gprice{font-weight:800;color:var(--ink);font-size:14px}
@@ -215,10 +235,10 @@ const SB_URL='https://autmhnjruzqguadrafez.supabase.co',SB_KEY='sb_publishable_I
 const sb=supabase.createClient(SB_URL,SB_KEY);
 let SESS=null,SNAP={users:{},products:{},orders:{},track:{}},seq=0,busy=0,SOCIAL=false,PEND={};
 try{PEND=JSON.parse(sessionStorage.getItem('kx_pend')||'{}')||{}}catch(e){PEND={}}
-D={users:[],products:[],orders:[],track:{},sub:{},pags:[],revs:[],convites:[],logs:[]};
+D={users:[],products:[],orders:[],track:{},sub:{},pags:[],revs:[],convites:[],logs:[],avisos:[],avLidos:[]};
 const load=()=>{};
 const me=()=>D.users.find(u=>u.id===SESS);
-const toU=r=>({id:r.id,nome:r.nome,role:r.role,tel:r.tel||'',empId:r.emp_id,taxa:r.taxa,taxaKm:r.taxa_km||0,aberta:r.aberta,criado:Date.parse(r.created_at),aprovada:r.aprovada,veiculo:r.veiculo,motivo:r.motivo_recusa,nomeCom:r.nome_comercial,nif:r.nif,categoria:r.categoria,provincia:r.provincia,municipio:r.municipio,morada:r.morada,horario:r.horario,docPath:r.documento_path,status:r.status,foto:r.foto,bio:r.bio,lat:r.lat,lng:r.lng,pontos:r.pontos||0});
+const toU=r=>({id:r.id,nome:r.nome,role:r.role,tel:r.tel||'',empId:r.emp_id,taxa:r.taxa,taxaKm:r.taxa_km||0,aberta:r.aberta,criado:Date.parse(r.created_at),aprovada:r.aprovada,veiculo:r.veiculo,motivo:r.motivo_recusa,nomeCom:r.nome_comercial,nif:r.nif,categoria:r.categoria,provincia:r.provincia,municipio:r.municipio,morada:r.morada,horario:r.horario,docPath:r.documento_path,status:r.status,foto:r.foto,bio:r.bio,lat:r.lat,lng:r.lng,pontos:r.pontos||0,bloqueado:!!r.bloqueado,bloqMotivo:r.bloqueado_motivo,eliminado:!!r.eliminado});
 const fromU=u=>({id:u.id,nome:u.nome,role:u.role,tel:u.tel||null,emp_id:u.empId||null,taxa:u.taxa||0,taxa_km:u.taxaKm||0,aberta:u.aberta!==false,status:u.status||'indisponivel',foto:u.foto||null,bio:u.bio||null,veiculo:u.veiculo||'moto',lat:u.lat==null?null:u.lat,lng:u.lng==null?null:u.lng});
 const toP=r=>({id:r.id,empId:r.emp_id,nome:r.nome,preco:r.preco,img:r.img,descr:r.descr,categoria:r.categoria,stock:r.stock,destaque:r.destaque});
 const fromP=p=>({id:p.id,emp_id:p.empId,nome:p.nome,preco:p.preco,img:p.img||null,descr:p.descr||null,categoria:p.categoria||null,stock:p.stock==null?null:p.stock,destaque:!!p.destaque});
@@ -231,14 +251,14 @@ const PUB_COLS='id,nome,role,emp_id,taxa,taxa_km,aberta,status,foto,bio,lat,lng,
 async function pull(){
   if(busy)return;const my=seq,q=t=>sb.from(t).select('*');
   try{
-    const[pr,pd,sa]=await Promise.all([SESS?q('profiles'):sb.from('profiles').select(PUB_COLS),q('products'),q('assinaturas')]);let od={data:[]},tr={data:[]},ms={data:[]},pg={data:[]},rr={data:[]},cv={data:[]},cu={data:[]},cuu={data:[]},sp={data:[]},al={data:[]};
-    if(SESS)[od,tr,ms,pg,rr,cv,cu,cuu,sp,al]=await Promise.all([q('orders'),q('tracking'),q('messages').order('created_at'),q('pagamentos'),q('reviews'),q('convites'),q('cupoes'),q('cupoes_uso'),q('suporte').order('created_at'),sb.from('admin_logs').select('*').order('created_at',{ascending:false}).limit(60)]);
+    const[pr,pd,sa]=await Promise.all([SESS?q('profiles'):sb.from('profiles').select(PUB_COLS),q('products'),q('assinaturas')]);let od={data:[]},tr={data:[]},ms={data:[]},pg={data:[]},rr={data:[]},cv={data:[]},cu={data:[]},cuu={data:[]},sp={data:[]},al={data:[]},av={data:[]},avl={data:[]};
+    if(SESS)[od,tr,ms,pg,rr,cv,cu,cuu,sp,al,av,avl]=await Promise.all([q('orders'),q('tracking'),q('messages').order('created_at'),q('pagamentos'),q('reviews'),q('convites'),q('cupoes'),q('cupoes_uso'),q('suporte').order('created_at'),sb.from('admin_logs').select('*').order('created_at',{ascending:false}).limit(60),sb.from('avisos').select('*').order('created_at',{ascending:false}).limit(60),sb.from('avisos_lidos').select('aviso_id,user_id').limit(1000)]);
     if(busy||my!==seq||[pr,pd,od,tr,ms].some(r=>r.error))return;
     const users=pr.data.map(toU),roleOf={};users.forEach(u=>roleOf[u.id]=u.role);
     const orders=od.data.map(toO);ms.data.forEach(m=>{const o=orders.find(x=>x.id===m.order_id);if(o)o.chat.push({de:roleOf[m.de],txt:m.txt,t:Date.parse(m.created_at)})});
     const track={};tr.data.forEach(t=>track[t.order_id]={lat:t.lat,lng:t.lng,t:Date.parse(t.updated_at)});
     const sub={};(sa.data||[]).forEach(a=>sub[a.emp_id]={plano:a.plano,ate:Date.parse(a.ate)});
-    D={users,products:pd.data.map(toP),orders,track,sub,pags:pg.data||[],revs:rr.data||[],convites:cv.data||[],cupoes:cu.data||[],cupUso:cuu.data||[],suporte:(sp.data||[]).map(toS),logs:al.data||[]};notifs();snap();refresh();
+    D={users,products:pd.data.map(toP),orders,track,sub,pags:pg.data||[],revs:rr.data||[],convites:cv.data||[],cupoes:cu.data||[],cupUso:cuu.data||[],suporte:(sp.data||[]).map(toS),logs:al.data||[],avisos:av.data||[],avLidos:avl.data||[]};notifs();snap();refresh();
   }catch(e){}
 }
 function save(){
@@ -252,7 +272,7 @@ function save(){
   for(const id in SNAP.track)if(!(id in cur))ops.push(sb.from('tracking').delete().eq('order_id',id));SNAP.track=cur;
   Promise.all(ops).then(rs=>{const er=rs.find(r=>r.error);if(er)toast('Erro ao guardar: '+er.error.message)}).finally(()=>{busy--;setTimeout(pull,250)});
 }
-const erroAuth=m=>/already|registered/i.test(m)?'Esse email já está registado.':/invalid login/i.test(m)?'Email ou senha errados.':/password/i.test(m)?'Senha inválida (mín. 8, com letras e números caracteres).':/fetch|network/i.test(m)?'Sem internet.':m;
+const erroAuth=m=>/banned|suspend/i.test(m)?'Esta conta foi suspensa. Fala com o suporte.':/already|registered/i.test(m)?'Esse email já está registado.':/invalid login/i.test(m)?'Email ou senha errados.':/password/i.test(m)?'Senha inválida (mín. 8, com letras e números caracteres).':/fetch|network/i.test(m)?'Sem internet.':m;
 async function registar(nome,email,senha,tel,role,cod){
   if(!/^\d{9}$/.test(dig(tel)))return toast('Põe um telefone com 9 dígitos (para chamadas).');
   if(!nome||!email)return toast('Preenche o nome e o email.');if(!validaSenha(senha))return toast('A senha precisa de 8 caracteres, com letras e números.');
@@ -260,6 +280,30 @@ async function registar(nome,email,senha,tel,role,cod){
   if(!data.session){reg=false;render();return toast('Enviámos um email de confirmação. Abre o link e depois entra com o teu email e senha.')}
   const r=await sb.from('profiles').insert({id:data.user.id,nome,role,tel:dig(tel)||null,termos_em:new Date().toISOString()});if(r.error)return toast('Erro: '+r.error.message);
   SESS=data.user.id;SESSEMAIL=data.user.email||'';await pull();if(cod){await sb.rpc('registar_convite',{p_codigo:cod})}entrar(me())}
+const urlB64=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+const pushSuportado=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const iosSemApp=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone;
+async function ativarPush(silencioso){
+  try{
+    if(!pushSuportado())return silencioso?0:toast('Este navegador não suporta avisos. Instala o Kamba no ecrã inicial.');
+    if(Notification.permission==='denied')return silencioso?0:toast('As notificações estão bloqueadas. Ativa-as nas definições do site (🔒 ao lado do endereço).');
+    if(Notification.permission!=='granted'){if(silencioso)return 0;const p=await Notification.requestPermission();if(p!=='granted')return toast('Sem permissão não conseguimos avisar-te.')}
+    const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('sw')),6000))]);
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){const k=await sb.functions.invoke('push',{body:{action:'chave'}});if(k.error||!k.data||!k.data.key)throw new Error('chave');
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64(k.data.key)})}
+    const j=sub.toJSON();
+    const r=await sb.rpc('registar_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});
+    if(r.error)throw r.error;
+    if(!silencioso){toast('Avisos ativados 🔔');sb.functions.invoke('push',{body:{action:'teste'}});render()}
+  }catch(e){if(!silencioso)toast('Não foi possível ativar os avisos agora. Tenta mais tarde.')}}
+const syncPush=()=>{if(SESS&&pushSuportado()&&Notification.permission==='granted')ativarPush(true)};
+const pushBanner=()=>{
+  if(!SESS||V.name!=='home'||!('Notification' in window)||Notification.permission!=='default')return '';
+  try{if(sessionStorage.getItem('kx_nopush'))return ''}catch(e){}
+  if(iosSemApp())return `<div class="card"><b>🔔 Avisos no telemóvel</b><small>No iPhone, instala primeiro: toca em Partilhar → Adicionar ao ecrã principal. Depois abre o Kamba e ativa os avisos.</small><button class="ghost" data-a="fecharPush">Agora não</button></div>`;
+  if(!pushSuportado())return '';
+  return `<div class="card"><b>🔔 Ativar avisos</b><small>Recebe pedidos e atualizações das entregas mesmo com o app fechado.</small><div class="row" style="margin-top:8px"><button class="pri sm" data-a="ativarPush">Ativar</button><button class="ghost sm" data-a="fecharPush" style="margin:0">Agora não</button></div></div>`};
 async function loginGoogle(){
   try{sessionStorage.setItem('kx_pend',JSON.stringify({loja:LINK(),conv:CONV()}))}catch(e){}
   const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
@@ -300,7 +344,7 @@ async function registarSocial(){
 async function logar(email,senha){
   const{data,error}=await sb.auth.signInWithPassword({email,password:senha});if(error)return toast(erroAuth(error.message));
   SESS=data.user.id;SESSEMAIL=data.user.email||'';await pull();const u=me();if(!u){SOCIAL=true;const md=(data.user&&data.user.user_metadata)||{};RF={nome:md.nome||'',tel:md.tel||'',email:SESSEMAIL};if(md.role==='empresa')regRole='empresa';toast('Completa a tua conta para continuar.');return render()}entrar(u)}
-async function sair(){await sb.auth.signOut();SESS=null;SOCIAL=false;RF={};PEND={};try{sessionStorage.removeItem('kx_pend')}catch(e){}seenO=null;seenM=0;V={name:'home'};await pull();render()}
+async function sair(){try{const rg=await navigator.serviceWorker.getRegistration();const sb2=rg&&await rg.pushManager.getSubscription();if(sb2)await sb.rpc('remover_push',{p_endpoint:sb2.endpoint})}catch(e){}await sb.auth.signOut();SESS=null;SOCIAL=false;RF={};PEND={};try{sessionStorage.removeItem('kx_pend')}catch(e){}seenO=null;seenM=0;V={name:'home'};await pull();render()}
 async function novoMoto(nome,email,senha,tel,empId,veiculo){
   if(!/^\d{9}$/.test(dig(tel)))return toast('Põe o telefone do motoboy (9 dígitos).');
   if(!nome||!email)return toast('Preenche o nome e o email.');if(!validaSenha(senha))return toast('A senha precisa de 8 caracteres, com letras e números.');
@@ -312,10 +356,10 @@ const ord=id=>D.orders.find(o=>o.id===id);
 const E=id=>D.users.find(u=>u.id===id)||{};
 const LINK=()=>{const m=location.hash.match(/loja=([a-f0-9-]+)/);return m?m[1]:((PEND.loja&&/^[a-f0-9-]+$/.test(PEND.loja))?PEND.loja:null)};
 const lojaLink=id=>location.href.split('#')[0]+'#loja='+id;
-function entrar(u){const l=LINK();
+function entrar(u){syncPush();const l=LINK();
   if(l&&u.role==='cliente'&&E(l).role==='empresa'){cart=[];cartEmp=l;V={name:'loja',id:l}}else V={name:'home'};return render()}
 const nomeDe=id=>(D.users.find(u=>u.id===id)||{}).nome||'';
-const sigf=()=>JSON.stringify([D.orders,D.products,D.users,D.sub,D.pags,D.revs,D.convites,(D.logs||[]).length]);
+const sigf=()=>JSON.stringify([D.orders,D.products,D.users,D.sub,D.pags,D.revs,D.convites,(D.logs||[]).length,(D.avisos||[]).length,(D.avLidos||[]).length]);
 function amigavel(m){m=String(m);return /row-level security|permission denied|not authorized/i.test(m)?'Não tens permissão para fazer isto.':/jwt|token.*expired|not authenticated/i.test(m)?'A sessão expirou. Entra outra vez.':/failed to fetch|networkerror|load failed/i.test(m)?'Sem ligação à internet. Tenta outra vez.':m}
 function toast(t){t=amigavel(t);const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3500)}
 
@@ -334,7 +378,7 @@ const num=t=>{let d=dig(t);if(d.length===9)d='244'+d;return d};
 const contacto=id=>{const t=num(E(id).tel);return t?`<div class="row" style="gap:8px;margin:8px 0"><a class="ghost call" href="tel:+${t}">📞 Ligar</a><a class="ghost call wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/${t}">WhatsApp</a></div>`:`<p class="hint">${esc(E(id).nome||'Este utilizador')} ainda não tem telefone registado.</p>`};
 const PASSOS=['atribuido','recolhido','em_rota','chegou','entregue'];
 const stepper=o=>{const i=PASSOS.indexOf(o.estado);return `<div class="steps">${['Atribuído','Recolhido','A caminho','Chegou','Entregue'].map((n,k)=>`<div class="st ${k<=i?'on':''}"><i></i>${n}</div>`).join('')}</div>`};
-const ativa=id=>{if(E(id).aprovada===false)return false;const a=(D.sub||{})[id];if(a&&a.ate+GRACE>Date.now())return true;const e=E(id);return !!e.criado&&Date.now()-e.criado<7*864e5};
+const ativa=id=>{if(E(id).aprovada===false||E(id).bloqueado)return false;const a=(D.sub||{})[id];if(a&&a.ate+GRACE>Date.now())return true;const e=E(id);return !!e.criado&&Date.now()-e.criado<7*864e5};
 const dmy=t=>new Date(t).toLocaleDateString('pt-PT');
 const statusPlanoAntigo=u=>{const a=(D.sub||{})[u.id];
   if(a&&a.ate>Date.now())return `<div class="trial">✅ Plano <b>${(PLANOS.find(p=>p.k===a.plano)||{n:'Bónus'}).n}</b> ativo até <b>${dmy(a.ate)}</b></div>`;
@@ -501,8 +545,64 @@ const empresasTodas=()=>{const es=D.users.filter(x=>x.role==='empresa').slice().
   <button class="ghost sm" style="width:auto;margin:0" data-a="cupaoPara" data-id="${e.id}">🎁 Dar cupão</button>
   </div></div>`};
  return `<h2>Empresas (${es.length})</h2>`+(es.length?es.map(linha).join(''):'<p class="empty">Ainda não há empresas registadas.</p>')};
-const contasHtml=()=>{const cs=D.users.filter(x=>x.role==='cliente');
- return `<h2>Clientes (${cs.length})</h2>`+(cs.length?cs.map(c=>`<div class="card"><div class="row"><b>${esc(c.nome)}</b><span class="tag">Nível ${nivelInfo(c.pontos).n}</span></div><small>${esc(c.tel||'-')} · ${D.orders.filter(o=>o.cliId===c.id).length} pedidos · ${c.pontos||0} pts</small></div>`).join(''):'<p class="empty">Ainda não há clientes registados.</p>')};
+/* ===== Administração avançada ===== */
+const roleN={cliente:'Cliente',empresa:'Empresa',motoboy:'Motoboy',admin:'Admin'};
+let CF={q:'',f:'todos'},AV={para:null},PF='curso';
+const tabX=(t,r)=>r==='admin'?({contaVer:'contas',empresas:'mais',cupoes:'mais',avalia:'mais',hist:'mais',logs:'mais',suporteVer:'suporteAdm'}[t]||t):t;
+const NOUSER='<button class="ghost" data-a="go" data-v="contas">← Contas</button><p class="empty">Esta conta já não existe.</p>';
+const NIV={info:['ℹ️','Informação'],aviso:['⚠️','Aviso'],grave:['🚨','Grave']};
+const dataC=t=>t?new Date(t).toLocaleDateString('pt-PT'):'-';
+const contaCard=c=>`<div class="card row" data-a="go" data-v="contaVer" data-id="${c.id}" style="cursor:pointer;gap:12px">${avatar(c)}<div style="flex:1;min-width:0"><b>${esc(c.nomeCom||c.nome)}</b><small>${roleN[c.role]||''} · ${esc(c.tel||'-')}${c.role==='cliente'?' · '+D.orders.filter(o=>o.cliId===c.id).length+' pedidos':''}</small></div>${c.bloqueado?'<span class="tag recusado">Bloqueada</span>':(c.role==='empresa'&&c.aprovada===false)?'<span class="tag novo">Pendente</span>':''}<span>›</span></div>`;
+const contasLista=()=>{const q=CF.q.trim().toLowerCase();let us=D.users.filter(x=>x.role!=='admin'&&!x.eliminado);
+  if(['cliente','empresa','motoboy'].includes(CF.f))us=us.filter(x=>x.role===CF.f);
+  if(CF.f==='bloqueados')us=us.filter(x=>x.bloqueado);
+  if(CF.f==='pendentes')us=us.filter(x=>x.role==='empresa'&&x.aprovada===false);
+  if(q)us=us.filter(x=>[x.nome,x.nomeCom,x.tel,x.nif].some(v=>String(v||'').toLowerCase().includes(q)));
+  us.sort((a,b)=>(b.criado||0)-(a.criado||0));
+  return us.length?us.slice(0,80).map(contaCard).join('')+(us.length>80?`<small class="hint">A mostrar 80 de ${us.length}. Usa a pesquisa.</small>`:''):'<p class="empty">Nenhuma conta encontrada.</p>'};
+const contasHtml=()=>{const us=D.users.filter(x=>x.role!=='admin'&&!x.eliminado),n=f=>us.filter(f).length;
+  const chip=(k,t)=>`<button class="pill ${CF.f===k?'on':''}" data-a="ctFiltro" data-v="${k}">${t}</button>`;
+  return `<h2>Contas (${us.length})</h2><div class="af"><input id="cq" type="search" placeholder="Pesquisar por nome, telefone ou NIF" value="${esc(CF.q)}"></div><div class="parc" style="padding:10px 2px 10px">${chip('todos','Todas')}${chip('cliente','Clientes ('+n(x=>x.role==='cliente')+')')}${chip('empresa','Empresas ('+n(x=>x.role==='empresa')+')')}${chip('motoboy','Motoboys ('+n(x=>x.role==='motoboy')+')')}${chip('pendentes','Por aprovar ('+n(x=>x.role==='empresa'&&x.aprovada===false)+')')}${chip('bloqueados','Bloqueadas ('+n(x=>x.bloqueado)+')')}</div><div id="clist">${contasLista()}</div>`};
+const contaVer=id=>{const c=E(id);if(!c||!c.id||c.role==='admin')return NOUSER;
+  const ped=D.orders.filter(o=>o.cliId===id||o.empId===id||o.motoId===id).slice().sort((a,b)=>(b.criado||0)-(a.criado||0));
+  const sub=(D.sub||{})[id],pl=sub?(PLANOS.find(p=>p.k===sub.plano)||{n:sub.plano}).n:'';
+  return `<button class="ghost" data-a="go" data-v="contas">← Contas</button>
+<div class="card"><div class="row" style="gap:12px">${avatar(c)}<div style="flex:1;min-width:0"><b style="font-size:18px">${esc(c.nomeCom||c.nome)}</b><small>${roleN[c.role]||''}${c.role==='empresa'?(c.aprovada===false?' · por aprovar':' · aprovada'):''}</small></div>${c.bloqueado?'<span class="tag recusado">Bloqueada</span>':'<span class="tag entregue">Ativa</span>'}</div>
+<small>📞 ${esc(c.tel||'-')}${c.role==='empresa'?' · NIF '+esc(c.nif||'-'):''}</small>
+${c.role==='empresa'?`<small>${esc([c.categoria,c.provincia,c.municipio,c.morada].filter(Boolean).join(' · '))}</small><small>Plano: ${sub?esc(pl)+' até '+dataC(sub.ate):'sem plano pago'}</small>`:''}
+${c.role==='motoboy'&&c.empId?`<small>Equipa de: ${esc(E(c.empId).nomeCom||nomeDe(c.empId))}</small>`:''}
+<small>Nível ${nivelInfo(c.pontos).n} · ${c.pontos||0} pts · ${ped.length} pedidos · conta criada em ${dataC(c.criado)}</small></div>
+${c.bloqueado?`<div class="card" style="background:#FDECEA"><b>Motivo do bloqueio</b><small>${esc(c.bloqMotivo||'—')}</small></div>`:''}
+${c.role==='empresa'&&c.aprovada===false?`<div class="card"><b>Aprovação pendente</b><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${c.docPath?`<button class="ghost sm" style="width:auto;margin:0" data-a="verDoc" data-path="${esc(c.docPath)}">📄 Ver documento</button>`:''}<button class="pri sun sm" style="width:auto" data-a="aprovarEmp" data-id="${c.id}">Aprovar</button><button class="dan" data-a="recusarEmp" data-id="${c.id}">Recusar</button></div></div>`:''}
+<div class="card"><b>Ações</b>
+<button class="ghost" data-a="admAviso" data-id="${id}">⚠️ Enviar aviso</button>
+${c.bloqueado?`<button class="ghost" data-a="admDesbloq" data-id="${id}">✅ Desbloquear conta</button>`:`<button class="ghost" data-a="admBloq" data-id="${id}">🚫 Bloquear conta</button>`}
+${c.role==='empresa'?`<button class="ghost" data-a="admDias" data-id="${id}">🎁 Dar dias de plano</button>`:''}
+<button class="ghost" data-a="admPts" data-id="${id}">⭐ Ajustar pontos</button>
+<button class="ghost" data-a="go" data-v="suporteVer" data-id="${id}">💬 Ver conversa de suporte</button>
+<button class="dan" data-a="admDel" data-id="${id}" style="width:100%;margin-top:10px">🗑️ Excluir conta</button></div>
+<div class="card"><b>Últimos pedidos</b>${ped.length?ped.slice(0,5).map(o=>`<div class="rline"></div><small>#${esc(o.id.slice(0,6).toUpperCase())} · ${esc(ES[o.estado]||o.estado)} · ${kz(o.total)} · ${dataC(o.criado)}</small>`).join(''):'<small>Ainda sem pedidos.</small>'}</div>`};
+const pedidosAdm=()=>{const fin=['entregue','falhou','recusado','cancelado'];let os=D.orders.slice().sort((a,b)=>(b.criado||0)-(a.criado||0));
+  if(PF==='curso')os=os.filter(o=>!fin.includes(o.estado));else if(PF==='entregue')os=os.filter(o=>o.estado==='entregue');else if(PF==='cancel')os=os.filter(o=>['cancelado','recusado','falhou'].includes(o.estado));
+  const chip=(k,t)=>`<button class="pill ${PF===k?'on':''}" data-a="pedFiltro" data-v="${k}">${t}</button>`;
+  return `<h2>Pedidos</h2><div class="parc" style="padding:2px 2px 10px">${chip('curso','Em curso')}${chip('entregue','Entregues')}${chip('cancel','Cancelados')}${chip('todos','Todos')}</div>`+(os.length?os.slice(0,60).map(o=>`<div class="card"><div class="row"><b>#${esc(o.id.slice(0,6).toUpperCase())}</b><span class="tag ${o.estado==='entregue'?'entregue':['cancelado','recusado','falhou'].includes(o.estado)?'recusado':'novo'}">${esc(ES[o.estado]||o.estado)}</span></div><small>${esc(nomeDe(o.cliId))} → ${esc(E(o.empId).nomeCom||nomeDe(o.empId))}${o.motoId?' · 🛵 '+esc(nomeDe(o.motoId)):''}</small><small>${kz(o.total)} · ${new Date(o.criado||0).toLocaleString('pt-PT')}</small>${fin.includes(o.estado)?'':`<button class="dan" data-a="admCancelPed" data-id="${o.id}" style="margin-top:8px">Cancelar pedido</button>`}</div>`).join(''):'<p class="empty">Sem pedidos neste filtro.</p>')};
+const avisosHtml=()=>{const alvo=AV.para?E(AV.para):null,hist=(D.avisos||[]).slice(0,20);
+  return `<h2>Avisos ⚠️</h2><div class="card af"><b>Novo aviso</b><small>${alvo?'Para: <b>'+esc(alvo.nomeCom||alvo.nome)+'</b> · <a data-a="avLimpar" style="color:var(--route);cursor:pointer">mudar</a>':'Aparece no ecrã de quem recebe e chega também como notificação.'}</small>
+${alvo?'':`<select id="avDest"><option value="todos">Todos os utilizadores</option><option value="cliente">Todos os clientes</option><option value="empresa">Todas as empresas</option><option value="motoboy">Todos os motoboys</option></select>`}
+<select id="avNiv"><option value="info">ℹ️ Informação</option><option value="aviso" selected>⚠️ Aviso</option><option value="grave">🚨 Grave</option></select>
+<input id="avT" maxlength="80" placeholder="Título (ex.: Manutenção hoje às 22h)">
+<textarea id="avX" maxlength="600" rows="4" placeholder="Mensagem"></textarea>
+<label class="chk"><input id="avP" type="checkbox" checked> Enviar também notificação no telemóvel</label>
+<button class="pri" data-a="avEnviar">Enviar aviso</button></div>
+<h3>Enviados</h3>`+(hist.length?hist.map(a=>{const lidos=(D.avLidos||[]).filter(l=>l.aviso_id===a.id).length,n=NIV[a.nivel]||NIV.aviso;return `<div class="card"><b>${n[0]} ${esc(a.titulo)}</b><small>${esc(a.texto)}</small><small>Para: ${a.para?esc(nomeDe(a.para)||'conta removida'):({todos:'todos',cliente:'clientes',empresa:'empresas',motoboy:'motoboys'})[a.alvo_role||'todos']} · ${new Date(a.created_at).toLocaleString('pt-PT')} · lido por ${lidos}</small></div>`}).join(''):'<p class="empty">Ainda não enviaste avisos.</p>')};
+const maisHtml=()=>`<h2>Mais</h2>`+[['empresas','🏪','Empresas','Aprovar, recusar e ver todas'],['cupoes','🎟️','Cupões','Criar e sortear'],['avalia','⭐','Opiniões','O que dizem da plataforma'],['hist','📊','Resumo e gráficos','Receita, pedidos e pontos'],['logs','📜','Registo de ações','O que foi feito na administração']].map(x=>`<div class="card row" data-a="go" data-v="${x[0]}" style="cursor:pointer;gap:12px"><span style="font-size:24px">${x[1]}</span><div style="flex:1"><b>${x[2]}</b><small>${x[3]}</small></div><span>›</span></div>`).join('');
+const logTxt=l=>{const d=l.detalhes||{},n=esc(nomeDe(l.alvo_id)||d.nome||'');return({bloquear_conta:'Bloqueou a conta de '+n+(d.motivo?': '+esc(d.motivo):''),desbloquear_conta:'Desbloqueou a conta de '+n,eliminar_conta:'Excluiu a conta de '+esc(d.nome||'')+(d.motivo?': '+esc(d.motivo):''),enviar_aviso:'Enviou o aviso “'+esc(d.titulo||'')+'” a '+esc(d.destino||''),dar_dias:'Deu '+(d.dias||0)+' dias de plano a '+n,ajustar_pontos:'Ajustou '+(d.delta>0?'+':'')+(d.delta||0)+' pontos a '+n+(d.motivo?' ('+esc(d.motivo)+')':''),cancelar_pedido:'Cancelou o pedido #'+esc(String(d.pedido||'').slice(0,6).toUpperCase())+(d.motivo?': '+esc(d.motivo):'')})[l.acao]||esc(l.acao)};
+const logsHtml=()=>`<button class="ghost" data-a="go" data-v="mais">← Mais</button><h2>Registo de ações</h2>`+((D.logs||[]).length?D.logs.map(l=>`<div class="card"><small>${new Date(l.created_at).toLocaleString('pt-PT')}</small><p style="margin:2px 0">${logTxt(l)}</p></div>`).join(''):'<p class="empty">Ainda sem ações registadas.</p>');
+const avisoModal=u=>{if(!u||u.role==='admin')return '';const lidos=new Set((D.avLidos||[]).filter(l=>l.user_id===u.id).map(l=>l.aviso_id));
+  const a=(D.avisos||[]).slice().reverse().find(x=>!lidos.has(x.id));if(!a)return '';const n=NIV[a.nivel]||NIV.aviso;
+  return `<div class="avmodal"><div class="avbox ${esc(a.nivel)}"><div class="avic">${n[0]}</div><h3>${esc(a.titulo)}</h3><p>${esc(a.texto)}</p><button class="pri" data-a="avLer" data-id="${a.id}">Entendi</button></div></div>`};
+const bloqueadoView=u=>`<div class="auth">${capa()}<div class="card"><b style="font-size:20px">🚫 Conta suspensa</b><small>${esc(u.bloqMotivo||'A tua conta foi suspensa pela administração.')}</small><small>Se achas que foi engano, fala com o nosso suporte.</small><a class="pri" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://wa.me/244${SUPORTE}">Falar com o suporte (WhatsApp)</a><button class="ghost" data-a="sairSocial">Sair</button></div></div>`;
+
 const empresasPend=()=>{const pe=D.users.filter(x=>x.role==='empresa'&&x.aprovada===false);
  return `<h2>Empresas por aprovar (${pe.length})</h2>`+(pe.length?pe.map(e=>`<div class="card"><b>${esc(e.nomeCom||e.nome)}</b><small>NIF ${esc(e.nif||'-')} · ${esc(e.categoria||'-')} · ${esc(e.provincia||'-')}, ${esc(e.municipio||'-')}</small><small>${esc(e.morada||'')}${e.horario?' · '+esc(e.horario):''}</small><small>Responsável: ${esc(e.nome)} · ${esc(e.tel||'')}</small><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${e.docPath?`<button class="ghost sm" style="width:auto;margin:0" data-a="verDoc" data-path="${esc(e.docPath)}">📄 Ver documento</button>`:'<small>Sem documento</small>'}<button class="pri sun sm" style="width:auto" data-a="aprovarEmp" data-id="${e.id}">Aprovar</button><button class="dan" data-a="recusarEmp" data-id="${e.id}">Recusar</button></div></div>`).join(''):'<p class="empty">Sem empresas por aprovar.</p>');};
 const reciboHtml=o=>{const dt=new Date(o.criado||Date.now());
@@ -600,6 +700,11 @@ async function anexar(id,f){toast('A enviar o comprovativo…');const url=await 
   catch(e){toast('Comprovativo enviado ✅ Vamos confirmar em breve.')}
   render();pull()}
 const adminHtml=u=>{const v=V.name,pg=D.pags||[];
+  if(v==='contaVer')return contaVer(V.id);
+  if(v==='pedidosAdm')return pedidosAdm();
+  if(v==='avisos')return avisosHtml();
+  if(v==='mais')return maisHtml();
+  if(v==='logs')return logsHtml();
   if(v==='empresas')return empresasTodas();
   if(v==='contas')return contasHtml();
   if(v==='suporteVer'){const uid=V.id,alvo=E(uid);return `<button class="ghost" data-a="go" data-v="suporteAdm">← Voltar</button><h2>${esc(alvo.nome||'Conta')}</h2><small class="hint">${({cliente:'Cliente',empresa:'Empresa',motoboy:'Motoboy'})[alvo.role]||''} · ${esc(alvo.tel||'')}</small>${suporteBox(uid)}`}
@@ -616,7 +721,7 @@ const adminHtml=u=>{const v=V.name,pg=D.pags||[];
     return `<h2>Resumo</h2>
 <div class="stat"><div><b>${c('cliente')}</b><small>clientes</small></div><div><b>${empAp}</b><small>empresas aprovadas</small></div><div><b>${c('motoboy')}</b><small>motoboys</small></div></div>
 <div class="stat"><div><b>${empPend}</b><small>empresas pendentes</small></div><div><b>${pedHoje}</b><small>pedidos hoje</small></div><div><b>${emCurso}</b><small>pedidos em curso</small></div></div>
-<div class="card"><b>Receita confirmada</b><p style="font-size:26px;margin:6px 0"><b>${kz(pagos.reduce((t,p)=>t+p.valor,0))}</b></p><small>${pagos.length} pagamentos pagos · ${pendPag} pendentes · ${D.orders.length} pedidos no total</small></div><div class="card"><b>Registo de ações do administrador</b>${(D.logs||[]).length?(D.logs||[]).slice(0,15).map(l=>{const d=l.detalhes||{};const txt={aprovar_empresa:'Aprovou a empresa '+esc(nomeDe(l.alvo_id)),rejeitar_empresa:'Recusou a empresa '+esc(nomeDe(l.alvo_id))+(d.motivo?': '+esc(d.motivo):''),criar_cupao:'Criou o cupão '+esc(d.codigo||''),sortear_cupao:'Sorteou o cupão '+esc(d.codigo||'')+' · vencedor: '+esc(d.vencedor||''),confirmar_pagamento:'Confirmou o pagamento de '+esc(nomeDe(d.emp_id))+' ('+kz(d.valor||0)+')',recusar_pagamento:'Recusou o pagamento de '+esc(nomeDe(d.emp_id))+' ('+kz(d.valor||0)+')'}[l.acao]||l.acao;return `<div class="rline"></div><small>${new Date(l.created_at).toLocaleString('pt-PT')}</small><p style="margin:2px 0">${txt}</p>`}).join(''):'<p class="empty">Ainda sem ações registadas.</p>'}</div>
+<div class="card"><b>Receita confirmada</b><p style="font-size:26px;margin:6px 0"><b>${kz(pagos.reduce((t,p)=>t+p.valor,0))}</b></p><small>${pagos.length} pagamentos pagos · ${pendPag} pendentes · ${D.orders.length} pedidos no total</small></div><div class="card"><b>Registo de ações do administrador</b>${(D.logs||[]).length?(D.logs||[]).slice(0,15).map(l=>{const d=l.detalhes||{};const txt={aprovar_empresa:'Aprovou a empresa '+esc(nomeDe(l.alvo_id)),rejeitar_empresa:'Recusou a empresa '+esc(nomeDe(l.alvo_id))+(d.motivo?': '+esc(d.motivo):''),criar_cupao:'Criou o cupão '+esc(d.codigo||''),sortear_cupao:'Sorteou o cupão '+esc(d.codigo||'')+' · vencedor: '+esc(d.vencedor||''),confirmar_pagamento:'Confirmou o pagamento de '+esc(nomeDe(d.emp_id))+' ('+kz(d.valor||0)+')',recusar_pagamento:'Recusou o pagamento de '+esc(nomeDe(d.emp_id))+' ('+kz(d.valor||0)+')'}[l.acao]||logTxt(l);return `<div class="rline"></div><small>${new Date(l.created_at).toLocaleString('pt-PT')}</small><p style="margin:2px 0">${txt}</p>`}).join(''):'<p class="empty">Ainda sem ações registadas.</p>'}</div>
 <div class="card"><b>Pedidos nos últimos 7 dias</b><canvas id="chPedidos" height="170"></canvas></div>
 <div class="card"><b>Receita por plano</b><canvas id="chReceita" height="170"></canvas></div>
 <div class="card"><b>Pontos de nível</b><small>Se ativaste os níveis depois de já teres entregas feitas, corre isto uma vez para dar os pontos em falta.</small><button class="ghost" data-a="backfillPts" style="margin-top:8px">Recalcular pontos de pedidos antigos</button></div>`}
@@ -630,8 +735,8 @@ ${LINK()&&E(LINK()).nome?`<div class="card"><b>${esc(E(LINK()).nome)}</b><small>
 <button class="ghost" data-a="toggleReg">${reg?'Já tenho conta':'Criar conta nova'}</button>${reg?'':'<button class="ghost" data-a="esqueci">Esqueci a minha senha</button><button class="ghost" data-a="go" data-v="termos">Termos e privacidade</button>'}</div>${landing()}<h3 class="sec">Para empresas</h3>${planosHtml(true)}${contactosHtml()}
 </div>`;
 
-const IC={empresas:'M12 7V3H2v18h20V7H12zM10 19H4v-2h6v2zm0-4H4v-2h6v2zm0-4H4V9h6v2zm10 8h-8V9h8v10zm-2-8h-4v2h4v-2zm0 4h-4v2h4v-2z',contas:'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',cupoes:'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z',home:'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',pedidos:'M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z',produtos:'M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4z',equipa:'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',hist:'M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',suporteAdm:'M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4l4 4 4-4h4c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 11H8v-2h4v2zm4-4H8V7h8v2z',planos:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',avalia:'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z',mapa:'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z'};
-const navs={cliente:[['home','Empresas'],['mapa','Mapa'],['pedidos','Meus pedidos']],empresa:[['home','Pedidos'],['produtos','Produtos'],['equipa','Equipa'],['avalia','Avaliações'],['planos','Planos']],motoboy:[['home','Entregas'],['hist','Histórico']],admin:[['home','Pagamentos'],['empresas','Empresas'],['contas','Contas'],['suporteAdm','Suporte'],['cupoes','Cupões'],['avalia','Opiniões'],['hist','Resumo']]};
+const IC={pedidosAdm:'M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z',avisos:'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',mais:'M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',empresas:'M12 7V3H2v18h20V7H12zM10 19H4v-2h6v2zm0-4H4v-2h6v2zm0-4H4V9h6v2zm10 8h-8V9h8v10zm-2-8h-4v2h4v-2zm0 4h-4v2h4v-2z',contas:'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',cupoes:'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z',home:'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',pedidos:'M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z',produtos:'M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4z',equipa:'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',hist:'M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',suporteAdm:'M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4l4 4 4-4h4c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 11H8v-2h4v2zm4-4H8V7h8v2z',planos:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',avalia:'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z',mapa:'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z'};
+const navs={cliente:[['home','Empresas'],['mapa','Mapa'],['pedidos','Meus pedidos']],empresa:[['home','Pedidos'],['produtos','Produtos'],['equipa','Equipa'],['avalia','Avaliações'],['planos','Planos']],motoboy:[['home','Entregas'],['hist','Histórico']],admin:[['home','Pagamentos'],['contas','Contas'],['pedidosAdm','Pedidos'],['avisos','Avisos'],['suporteAdm','Suporte'],['mais','Mais']]};
 
 function orderCard(o,u){const chatBtn=['cancelado','recusado'].includes(o.estado)?'':`<button class="ghost" data-a="go" data-v="chat" data-id="${o.id}">💬 Conversa</button>`;
   const its=o.items.map(i=>`${i.q}× ${esc(i.nome)}`).join(', ');
@@ -705,13 +810,14 @@ function body(u){
 }
 
 function render(){
-  killMap();if(RECOV){$('#app').innerHTML=recView();return}const u=me();
+  killMap();if(RECOV){$('#app').innerHTML=recView();return}const u=me();document.body.dataset.role=u?u.role:'';
   if(!u){$('#app').innerHTML=V.name==='termos'?termosView():((SESS&&SOCIAL)?completarView():authView());sig=sigf();return}
+  if(u.bloqueado||u.eliminado){$('#app').innerHTML=bloqueadoView(u);sig=sigf();return}
   const nv=navs[u.role];
   const tab=V.name==='chat'?(u.role==='cliente'?'pedidos':'home'):['loja','local'].includes(V.name)?'home':['track','avaliar'].includes(V.name)?'pedidos':V.name==='rota'?'home':V.name==='pagar'?'planos':V.name;
   const mm=['track','rota'].includes(V.name);
   const mapfab=mm?`<div class="mapfab"><button data-a="peek" title="${peekMini?'Minimizar o mapa':'Maximizar o mapa'}">${peekMini?'🗗':'⤢'}</button><button data-a="recentrar" title="Centralizar">🎯</button>${V.name==='rota'?`<button data-a="voz" title="Voz nas indicações">${VOZ?'🔊':'🔈'}</button>`:''}</div>`:'';
-  $('#app').innerHTML=`<header>${logoMini()}<button class="hb" data-a="opcoes" title="Opções e definições" aria-label="Opções">⚙️</button><button class="hb av" data-a="go" data-v="perfil" title="O meu perfil" aria-label="O meu perfil">${avatar(u)}</button></header>${mapfab}<main class="${mm&&peekMini?'mini':''}">${mm?'<div class="handle" data-a="peek" title="Puxa para minimizar ou mostrar o mapa completo" aria-label="Minimizar ou expandir"></div>':''}${body(u)}</main><div class="bn">${nv.map(n=>`<button class="${tab===n[0]?'on':''}" data-a="go" data-v="${n[0]}"><svg viewBox="0 0 24 24"><path d="${IC[n[0]]}"/></svg>${n[1]}</button>`).join('')}</div>`;
+  $('#app').innerHTML=`<header>${logoMini()}<button class="hb" data-a="opcoes" title="Opções e definições" aria-label="Opções">⚙️</button><button class="hb av" data-a="go" data-v="perfil" title="O meu perfil" aria-label="O meu perfil">${avatar(u)}</button></header>${mapfab}<main class="${mm&&peekMini?'mini':''}">${mm?'<div class="handle" data-a="peek" title="Puxa para minimizar ou mostrar o mapa completo" aria-label="Minimizar ou expandir"></div>':''}${pushBanner()}${body(u)}</main><div class="bn">${nv.map(n=>`<button class="${tabX(tab,u.role)===n[0]?'on':''}" data-a="go" data-v="${n[0]}"><svg viewBox="0 0 24 24"><path d="${IC[n[0]]}"/></svg>${n[1]}</button>`).join('')}</div>${avisoModal(u)}`;
   {const mm=['track','rota'].includes(V.name);$('#app').classList.toggle('mapmode',mm);if(mm){const m=$('#map');if(m)$('#app').insertBefore(m,$('main'))}}{const k=u.id+V.name+(V.id||'');$('#app').classList.toggle('noanim',k===lastKey);lastKey=k}sig=sigf();afterRender();
 }
 
@@ -854,6 +960,8 @@ function act(a,d){
     case'register':return registar2();
     case'registerSocial':return registarSocial();
     case'google':return loginGoogle();
+    case'ativarPush':return ativarPush(false);
+    case'fecharPush':try{sessionStorage.setItem('kx_nopush','1')}catch(e){}return render();
     case'sairSocial':return sair();
     case'setReg':reg=d.v==='1';return render();
     case'login':return logar(val('email').trim().toLowerCase(),val('senha'));
@@ -900,6 +1008,21 @@ function act(a,d){
     case'gerarPag':{const p=PLANOS.find(x=>x.k===V.id);if(!PAY.metodo)return toast('Escolhe a forma de pagamento.');
       const r={id:uid(),emp_id:u.id,plano:p.k,valor:Math.round(p.p*(100-PAY.pct)/100),ref:'KX'+Math.floor(100000+Math.random()*900000),metodo:PAY.metodo,cupao:PAY.cupao};
       sb.from('pagamentos').insert(r).then(x=>{if(x.error)return toast('Erro: '+x.error.message);(D.pags=D.pags||[]).push({...r,estado:'pendente'});toast('Referência gerada ✅ Paga e anexa o comprovativo.');V={name:'planos'};render()});return;}
+    case'ctFiltro':CF.f=d.v;return render();
+    case'pedFiltro':PF=d.v;return render();
+    case'avLimpar':AV.para=null;return render();
+    case'admAviso':AV.para=d.id;V={name:'avisos'};return render();
+    case'avEnviar':{const t=(val('avT')||'').trim(),x=(val('avX')||'').trim();if(t.length<2)return toast('Escreve o título do aviso.');if(x.length<2)return toast('Escreve a mensagem.');
+      const dest=AV.para?null:(val('avDest')||'todos'),nome=AV.para?(nomeDe(AV.para)||'esta conta'):({todos:'todos os utilizadores',cliente:'todos os clientes',empresa:'todas as empresas',motoboy:'todos os motoboys'})[dest];
+      if(!confirm('Enviar este aviso a '+nome+'?'))return;
+      sb.rpc('admin_enviar_aviso',{p_para:AV.para||null,p_alvo:dest,p_titulo:t,p_texto:x,p_nivel:val('avNiv')||'aviso',p_push:!!($('#avP')||{}).checked}).then(r=>{if(r.error)return toast('Erro: '+r.error.message);toast('Aviso enviado a '+(r.data||0)+' pessoa(s) ✅');AV.para=null;pull().then(()=>render())});return;}
+    case'avLer':{sb.from('avisos_lidos').insert({aviso_id:d.id,user_id:SESS}).then(()=>{});(D.avLidos=D.avLidos||[]).push({aviso_id:d.id,user_id:SESS});return render();}
+    case'admBloq':{const m=prompt('Motivo do bloqueio (o utilizador vai ver esta mensagem):','Violação dos termos de uso');if(m===null)return;sb.rpc('admin_bloquear',{p_id:d.id,p_motivo:m}).then(r=>{if(r.error)return toast('Erro: '+r.error.message);toast('Conta bloqueada 🚫');pull().then(()=>render())});return;}
+    case'admDesbloq':{if(!confirm('Desbloquear esta conta?'))return;sb.rpc('admin_desbloquear',{p_id:d.id}).then(r=>{if(r.error)return toast('Erro: '+r.error.message);toast('Conta desbloqueada ✅');pull().then(()=>render())});return;}
+    case'admDel':{const c=E(d.id);if(!confirm('Excluir a conta de '+(c.nomeCom||c.nome||'')+'?\nEsta ação não pode ser desfeita.'))return;const m=prompt('Motivo (fica no registo):','');if(m===null)return;sb.rpc('admin_eliminar_conta',{p_id:d.id,p_motivo:m}).then(r=>{if(r.error)return toast('Erro: '+r.error.message);toast('Conta excluída 🗑️');V={name:'contas'};pull().then(()=>render())});return;}
+    case'admDias':{const n=parseInt(prompt('Quantos dias de plano oferecer? (1 a 365)','30'),10);if(!n)return;const pl=(prompt('Que plano? (basico, pro ou premium)',((D.sub||{})[d.id]||{}).plano||'basico')||'').trim().toLowerCase();if(!['basico','pro','premium'].includes(pl))return toast('Plano inválido.');sb.rpc('admin_dar_dias',{p_emp:d.id,p_plano:pl,p_dias:n}).then(r=>{if(r.error)return toast('Erro: '+r.error.message);toast('Dias de plano oferecidos 🎁');pull().then(()=>render())});return;}
+    case'admPts':{const n=parseInt(prompt('Pontos a somar (ex.: 20) ou subtrair (ex.: -10):','10'),10);if(!n)return;const m=prompt('Motivo (opcional):','')||'';sb.rpc('admin_ajustar_pontos',{p_id:d.id,p_delta:n,p_motivo:m}).then(r=>{if(r.error)return toast('Erro: '+r.error.message);toast('Pontos ajustados ⭐');pull().then(()=>render())});return;}
+    case'admCancelPed':{const m=prompt('Motivo do cancelamento:','Cancelado pela administração');if(m===null)return;if(!confirm('Cancelar este pedido?'))return;sb.rpc('admin_cancelar_pedido',{p_id:d.id,p_motivo:m}).then(r=>{if(r.error)return toast('Erro: '+r.error.message);toast('Pedido cancelado.');pull().then(()=>render())});return;}
     case'admConf':case'admRec':{const novo=a==='admConf'?'pago':'cancelado';
       sb.rpc('admin_confirmar_pagamento',{p_id:d.id,p_estado:novo}).then(x=>{if(x.error)return toast('Erro: '+x.error.message);const p=(D.pags||[]).find(q=>q.id===d.id);if(p)p.estado=novo;toast(novo==='pago'?'Pagamento confirmado ✅ Plano ativado.':'Pagamento recusado.');pull();render()});return;}
     case'resetMapa':localStorage.removeItem('mapaReserva3');usaReserva=false;toast('Mapa reposto. Abre o acompanhamento de novo.');return;
@@ -940,7 +1063,8 @@ function act(a,d){
   }
 }
 document.addEventListener('click',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}},true);
-document.addEventListener('input',e=>{if(e.target.id==='busca'){SEARCH=e.target.value;$('#lista').innerHTML=listaEmp()}});
+document.addEventListener('input',e=>{if(e.target.id==='cq'){CF.q=e.target.value;const l=$('#clist');if(l)l.innerHTML=contasLista()}});
+addEventListener('input',e=>{if(e.target.id==='busca'){SEARCH=e.target.value;$('#lista').innerHTML=listaEmp()}});
 document.addEventListener('change',e=>{if(e.target.id==='doc'){DOCF=e.target.files[0]||null;const n=$('#docnm');if(n)n.textContent=DOCF?'📎 '+DOCF.name:'';return}if(e.target.dataset&&e.target.dataset.cp&&e.target.files[0]){anexar(e.target.dataset.cp,e.target.files[0]);return}if(e.target.id==='fp'&&e.target.files[0]){upFoto(e.target.files[0]);return}if(e.target.id==='pf'){const n=$('#pfn');if(n)n.textContent=e.target.files[0]?'📎 '+e.target.files[0].name:''}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;load();act(b.dataset.a,b.dataset)});
 
@@ -961,7 +1085,7 @@ sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOV=true;render()}
 (async()=>{if(/type=recovery/.test(location.hash))RECOV=true;if(LINK()||CONV())reg=true;const{data}=await sb.auth.getSession();SESS=data.session?data.session.user.id:null;SESSEMAIL=data.session?(data.session.user.email||''):'';await pull();
   {const us=data.session&&data.session.user;if(us&&!me()&&us.app_metadata&&us.app_metadata.provider&&us.app_metadata.provider!=='email'){SOCIAL=true;const md=us.user_metadata||{};RF={nome:md.full_name||md.name||'',email:us.email||''}}}
   const u=me(),l=LINK();if(u&&u.role==='cliente'&&l&&E(l).role==='empresa'){cart=[];cartEmp=l;V={name:'loja',id:l}}
-  if(u){PEND={};try{sessionStorage.removeItem('kx_pend')}catch(e){}}
+  if(u){PEND={};try{sessionStorage.removeItem('kx_pend')}catch(e){}syncPush()}
   render();sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},p=>{if(p.table==='tracking'){const r=p.new||{};if(r.order_id&&r.lat!=null){D.track[r.order_id]={lat:r.lat,lng:r.lng,t:Date.now()};if(!busy)refresh()}}else pull()}).subscribe()})();
 </script>
 </body>
