@@ -204,7 +204,7 @@ textarea:focus{border-color:var(--ink);outline:0}
 .legaldoc{max-width:820px;margin:0 auto}.legaldoc .card p{margin:6px 0 0;line-height:1.55}.legaldoc .card ul{margin:6px 0 0;padding-left:20px;line-height:1.55}
 .rodape{text-align:center;padding:22px 8px 8px;color:var(--mut);font-size:13px}
 .rodape .rl{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-bottom:8px}.rodape .rl span{cursor:pointer;text-decoration:underline}
-#ck{position:fixed;left:12px;right:12px;bottom:84px;z-index:90;background:#0F1512;color:#fff;border-radius:16px;padding:14px 16px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 40px #0006;font-size:14px}
+#ck{position:fixed;left:12px;right:12px;top:72px;bottom:auto;z-index:90;background:#0F1512;color:#fff;border-radius:16px;padding:14px 16px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 40px #0006;font-size:14px}
 #ck span{flex:1;min-width:200px}#ck button{background:#FFD02E;color:#0F1512;border:0;border-radius:99px;padding:9px 18px;font-weight:700}#ck button.l{background:#ffffff1f;color:#fff}
 /* resumo profissional do admin */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
@@ -250,13 +250,18 @@ textarea:focus{border-color:var(--ink);outline:0}
   .handle{display:none}
   body.li #toast{left:var(--side);right:0;margin:0 auto;width:min(520px,90vw);bottom:28px}
   body:not(.li) #toast{left:0;right:0;margin:0 auto;width:min(520px,90vw);bottom:28px}
-  body.li #ck{left:calc(var(--side) + 18px);right:auto;max-width:560px;bottom:18px}
+  body.li #ck{left:calc(var(--side) + 18px);right:auto;max-width:560px;top:82px;bottom:auto}
   body:not(.li) #ck{left:18px;right:auto;max-width:560px;bottom:18px}
   .auth{max-width:520px;padding:44px 24px 60px}
   .auth.wide{max-width:1160px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:0 52px;align-items:start}
   .auth.wide>.rodape{grid-column:1/-1}
   .auth.legalw{max-width:860px}
 }
+</style>
+<style>
+#mapwrap{position:fixed;top:60px;left:0;right:0;bottom:66px;z-index:1;overflow:hidden;background:#dfe6df}
+#mapwrap>.map{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;border-radius:0;min-height:0;animation:none;transition:transform .5s linear}
+@media(min-width:1024px){#mapwrap{top:64px;left:var(--side);right:0;bottom:0}}
 </style>
 </head>
 <body>
@@ -321,9 +326,9 @@ async function pull(force){
     const meU=SESS&&users.find(u=>u.id===SESS);
     if(meU&&meU.role==='admin')rc=await sb.from('reclamacoes').select('*').order('created_at',{ascending:false}).limit(200);
     const orders=(od.data||[]).map(toO);(ms.data||[]).forEach(m=>{const o=orders.find(x=>x.id===m.order_id);if(o)o.chat.push({de:roleOf[m.de],txt:m.txt,t:Date.parse(m.created_at)})});
-    const track={};(tr.data||[]).forEach(t=>track[t.order_id]={lat:t.lat,lng:t.lng,t:Date.parse(t.updated_at)});
+    const track={};(tr.data||[]).forEach(t=>track[t.order_id]={lat:t.lat,lng:t.lng,t:Date.parse(t.updated_at)||Date.now()});
     const sub={};(sa.data||[]).forEach(a=>sub[a.emp_id]={plano:a.plano,ate:Date.parse(a.ate)});
-    D={users,products:(pd.data||[]).map(toP),orders,track,sub,pags:pg.data||[],revs:rr.data||[],convites:cv.data||[],cupoes:cu.data||[],cupUso:cuu.data||[],suporte:(sp.data||[]).map(toS),logs:al.data||[],avisos:av.data||[],avLidos:avl.data||[],reclam:rc.data||[]};notifs();snap();refresh();
+    D={users,products:(pd.data||[]).map(toP),orders,track,sub,pags:pg.data||[],revs:rr.data||[],convites:cv.data||[],cupoes:cu.data||[],cupUso:cuu.data||[],suporte:(sp.data||[]).map(toS),logs:al.data||[],avisos:av.data||[],avLidos:avl.data||[],reclam:rc.data||[]};lidosLocal().forEach(id=>{if(!D.avLidos.some(l=>l.aviso_id===id&&l.user_id===SESS))D.avLidos.push({aviso_id:id,user_id:SESS})});notifs();snap();refresh();
   }catch(e){PULLERR=String((e&&e.message)||e)}
 }
 const MISS=new Set();let MISSW=false;
@@ -336,10 +341,11 @@ function save(){
       else if(SNAP[n][id]!==cur[id]){const a=JSON.parse(SNAP[n][id]),b=JSON.parse(cur[id]),ch={};for(const k in b)if(JSON.stringify(a[k])!==JSON.stringify(b[k]))ch[k]=b[k];if(Object.keys(ch).length)ops.push(W(o=>sb.from(tbl).update(o).eq('id',id),ch))}}
     for(const id in SNAP[n])if(!(id in cur))ops.push(sb.from(tbl).delete().eq('id',id));SNAP[n]=cur};
   diff('users',D.users,'profiles',fromU);diff('products',D.products,'products',fromP);diff('orders',D.orders,'orders',fromO);
+  const mainOps=ops.length;
   const cur={};Object.keys(D.track).forEach(id=>cur[id]=JSON.stringify({order_id:id,lat:D.track[id].lat,lng:D.track[id].lng}));
   for(const id in cur){if(!(id in SNAP.track))ops.push(sb.from('tracking').insert(JSON.parse(cur[id])));else if(SNAP.track[id]!==cur[id])ops.push(sb.from('tracking').update(JSON.parse(cur[id])).eq('order_id',id))}
   for(const id in SNAP.track)if(!(id in cur))ops.push(sb.from('tracking').delete().eq('order_id',id));SNAP.track=cur;
-  Promise.all(ops).then(rs=>{const er=rs.find(r=>r.error);if(er)toast('Erro ao guardar: '+er.error.message);else if(MISS.size&&!MISSW){MISSW=true;toast('Falta atualizar a base de dados: corre o kamba-ESSENCIAL.sql no Supabase.')}}).finally(()=>{busy--;setTimeout(pull,250)});
+  Promise.all(ops).then(rs=>{const er=rs.find(r=>r.error);if(er)toast('Erro ao guardar: '+er.error.message);else if(MISS.size&&!MISSW){MISSW=true;toast('Falta atualizar a base de dados: corre o kamba-ESSENCIAL.sql no Supabase.')}}).finally(()=>{busy--;if(mainOps)setTimeout(pull,250)});
 }
 const erroAuth=m=>/banned|suspend/i.test(m)?'Esta conta foi suspensa. Fala com o suporte.':/already|registered/i.test(m)?'Esse email já está registado.':/invalid login/i.test(m)?'Email ou senha errados.':/password/i.test(m)?'Senha inválida (mín. 8, com letras e números caracteres).':/fetch|network/i.test(m)?'Sem internet.':m;
 async function registar(nome,email,senha,tel,role,cod){
@@ -838,7 +844,7 @@ function body(u){
     if(v==='pedidos'){const os=D.orders.filter(o=>o.cliId===u.id).reverse();return '<h2>Meus pedidos</h2>'+(os.length?os.map(o=>orderCard(o,u)).join(''):'<p class="empty">Ainda não fizeste nenhum pedido.</p>')}
     if(v==='avaliar'){const o=ord(V.id);if(!o)return NOORD;return `<button class="ghost" data-a="go" data-v="pedidos">Voltar</button><h2>Avaliar</h2>${stars('emp','Empresa · '+esc(nomeDe(o.empId)))}<input id="ce" placeholder="O que achaste da empresa?">${o.motoId?stars('moto','Motoboy · '+esc(nomeDe(o.motoId)))+'<input id="cm2" placeholder="Comentário sobre o motoboy">':''}${stars('plat','Plataforma Kamba Express')}<input id="cp" placeholder="A tua opinião sobre a plataforma"><input id="cf" placeholder="O que falta na plataforma?"><button class="pri sun" data-a="enviarAv">Enviar avaliação</button>`}
     if(v==='mapa')return `<h2>Empresas no mapa</h2><div id="map" class="map" style="height:60vh"></div><p class="hint">Toca num marcador para ver a loja. As empresas aparecem aqui quando marcam a localização.</p>`;
-    if(v==='track'){const o=ord(V.id);if(!o)return NOORD;return `<button class="ghost" data-a="go" data-v="pedidos">Voltar</button><h2 id="st">${ES[o.estado]}</h2><div id="sp">${stepper(o)}</div><div class="card" style="margin-bottom:12px"><b>Painel da viagem</b><div class="stat" style="margin-top:8px"><div><b>${kz(o.total)}</b><small>valor</small></div><div><b id="ri2">–</b><small>distância</small></div><div><b>${etaTxt(o).replace('Chega em cerca de ','').replace('.','')||'–'}</b><small>tempo</small></div></div></div><p id="ri" class="hint" style="margin:0 0 4px"></p><p id="diag" class="hint" style="margin:0 0 8px">${diagCli(o)}</p><button class="ghost" data-a="recentrar" style="margin-bottom:10px">📍 Calibrar / centrar mapa</button><p class="hint" style="margin:0 0 10px">${o.motoId?'Motoboy: '+esc(nomeDe(o.motoId))+'. O ponto azul é ele no mapa.':''}</p><div id="map" class="map"></div>${contacto(o.motoId)}${chatBox(o,'cliente')}`}
+    if(v==='track'){const o=ord(V.id);if(!o)return NOORD;return `<button class="ghost" data-a="go" data-v="pedidos">Voltar</button><h2 id="st">${ES[o.estado]}</h2><div id="sp">${stepper(o)}</div><div class="card" style="margin-bottom:12px"><b>Painel da viagem</b><div class="stat" style="margin-top:8px"><div><b>${kz(o.total)}</b><small>valor</small></div><div><b id="ri2">–</b><small>distância</small></div><div><b>${etaTxt(o).replace('Chega em cerca de ','').replace('.','')||'–'}</b><small>tempo</small></div></div></div><p id="ri" class="hint" style="margin:0 0 4px"></p><p id="diag" class="hint" style="margin:0 0 8px">${diagCli(o)}</p><button class="ghost" data-a="recentrar" style="margin-bottom:10px">🎯 Centrar no motoboy</button><p class="hint" style="margin:0 0 10px">${o.motoId?'Motoboy: '+esc(nomeDe(o.motoId))+'. O ponto azul é ele no mapa.':''}</p><div id="map" class="map"></div>${contacto(o.motoId)}${chatBox(o,'cliente')}`}
   }
   if(u.role==='empresa'){
     if(v==='home'){const os=D.orders.filter(o=>o.empId===u.id).reverse();const hoje=os.filter(o=>new Date(o.criado||0).toDateString()===new Date().toDateString());
@@ -857,15 +863,15 @@ function body(u){
   if(u.role==='motoboy'){
     if(v==='home'){const os=D.orders.filter(o=>o.motoId===u.id&&ATIVOS.includes(o.estado));return `<h2>As minhas entregas</h2><div class="card row"><div><b>${lblM(u)}</b><small>${stM(u)==='entrega'?'A entregar agora':'Toca para mudar o teu estado'}</small></div><button class="pri sun sm" data-a="disp">${u.status==='disponivel'?'Ficar indisponível':'Ficar disponível'}</button></div>`+(os.length?os.map(o=>orderCard(o,u)).join(''):'<p class="empty">Nenhuma entrega atribuída. Quando a empresa te atribuir uma, aparece aqui.</p>')}
     if(v==='hist'){const os=D.orders.filter(o=>o.motoId===u.id&&['entregue','falhou'].includes(o.estado)).reverse();return `<h2>Histórico</h2><div class="card"><b>${os.filter(o=>o.estado==='entregue').length}</b> entregas concluídas</div>`+(os.length?os.map(o=>orderCard(o,{role:'x'})).join(''):'<p class="empty">Ainda não concluíste entregas.</p>')}
-    if(v==='rota'){const o=ord(V.id);if(!o)return NOORD;return `<button class="ghost" data-a="go" data-v="home">Voltar</button><h2>Entrega para ${esc(nomeDe(o.cliId))}</h2><button class="ghost" data-a="recentrar" style="margin-bottom:10px">📍 Calibrar / centrar mapa</button><div id="map" class="map"></div>
-      <div class="card" style="margin-bottom:12px"><b>Painel da viagem</b><div class="stat" style="margin-top:8px"><div><b>${kz(o.total)}</b><small>valor</small></div><div><b id="ri2">–</b><small>distância</small></div><div><b>${etaTxt(o).replace('Chega em cerca de ','').replace('.','')||'–'}</b><small>tempo</small></div></div></div><p id="ri" class="hint"></p><p id="diag" class="hint">${diagMoto()}</p><div class="card"><b>Estado da entrega</b><p><span class="tag ${o.estado}">${ES[o.estado]}</span> <b>${etaTxt(o)}</b></p>
-      <button class="ghost" data-a="est" data-v="recolhido">1. Recolhi o pedido</button>
-      <button class="pri" style="margin-top:8px" data-a="iniciar">2. Em trânsito (ligar GPS)</button>
-      <p class="hint" style="margin:10px 0 4px">Avisar o cliente: chego em</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap">${[5,10,15,20,30].map(m=>`<button class="ghost sm" style="width:auto;margin:0" data-a="eta" data-v="${m}">${m} min</button>`).join('')}</div>
-      <button class="ghost" data-a="est" data-v="chegou">3. Cheguei ao local</button>
-      <button class="pri" style="margin-top:8px" data-a="entregue">4. Entregue</button>
-      <button class="dan" style="width:100%;margin-top:8px" data-a="falhou">Não consegui entregar</button>
-      <button class="ghost" data-a="recentrar">📍 Calibrar / centrar mapa</button><button class="ghost ${VOZ?'pri':''}" data-a="voz">🔊 Voz nas indicações: ${VOZ?'Ligada':'Desligada'}</button><button class="ghost" data-a="sim">Simular movimento (teste sem GPS)</button></div>${contacto(o.cliId)}${chatBox(o,'motoboy')}`}
+    if(v==='rota'){const o=ord(V.id);if(!o)return NOORD;const pr=PROX[o.estado];
+      const gps=gpsUltimoErro?`<p class="hint" style="color:#C23B27;margin:6px 0 0">⚠️ ${esc(gpsUltimoErro)}</p>`:'';
+      return `<button class="ghost" data-a="go" data-v="home">← Voltar</button><h2>${esc(nomeDe(o.cliId))}</h2>
+      <div class="card"><div class="row"><span class="tag ${o.estado}">${ES[o.estado]}</span><small>${esc(o.pag||'')}</small></div>
+      <div class="stat" style="margin:10px 0 0"><div><b>${kz(o.total)}</b><small>valor</small></div><div><b id="ri2">–</b><small>distância</small></div><div><b>${etaTxt(o).replace('Chega em cerca de ','').replace('.','')||'–'}</b><small>tempo</small></div></div>${gps}</div>
+      <div id="map" class="map"></div>
+      ${pr?`<button class="pri ${pr.a==='confEntregue'?'sun':''}" style="margin:10px 0 8px;padding:18px;font-size:17px" data-a="${pr.a}" data-v="${pr.v}">${pr.t}</button>`:''}
+      ${contacto(o.cliId)}
+      <div class="row" style="justify-content:space-between;margin-top:4px"><button class="ghost sm" style="width:auto;margin:0" data-a="go" data-v="chat" data-id="${o.id}">💬 Conversa</button>${['em_rota','chegou'].includes(o.estado)?'<button class="dan sm" data-a="confFalhou">Não consegui entregar</button>':''}</div>`}
   }
   return '';
 }
@@ -877,9 +883,9 @@ function render(){
   const nv=navs[u.role];
   const tab=V.name==='chat'?(u.role==='cliente'?'pedidos':'home'):['loja','local'].includes(V.name)?'home':['track','avaliar'].includes(V.name)?'pedidos':V.name==='rota'?'home':V.name==='pagar'?'planos':V.name;
   const mm=['track','rota'].includes(V.name);
-  const mapfab=mm?`<div class="mapfab"><button data-a="peek" title="${peekMini?'Minimizar o mapa':'Maximizar o mapa'}">${peekMini?'🗗':'⤢'}</button><button data-a="recentrar" title="Centralizar">🎯</button>${V.name==='rota'?`<button data-a="voz" title="Voz nas indicações">${VOZ?'🔊':'🔈'}</button>`:''}</div>`:'';
-  $('#app').innerHTML=`<header>${logoMini()}<button class="hb" data-a="opcoes" title="Opções e definições" aria-label="Opções">⚙️</button><span class="hname">${esc(u.nome)}</span><button class="hb av" data-a="go" data-v="perfil" title="O meu perfil" aria-label="O meu perfil">${avatar(u)}</button></header>${mapfab}<main class="${mm&&peekMini?'mini':''}">${mm?'<div class="handle" data-a="peek" title="Puxa para minimizar ou mostrar o mapa completo" aria-label="Minimizar ou expandir"></div>':''}${pushBanner()}${body(u)}${mm?'':rodape()}</main><div class="bn">${nv.map(n=>`<button class="${tabX(tab,u.role)===n[0]?'on':''}" data-a="go" data-v="${n[0]}"><svg viewBox="0 0 24 24"><path d="${IC[n[0]]}"/></svg>${n[1]}</button>`).join('')}</div>${avisoModal(u)}`;
-  {const mm=['track','rota'].includes(V.name);$('#app').classList.toggle('mapmode',mm);if(mm){const m=$('#map');if(m)$('#app').insertBefore(m,$('main'))}}{const k=u.id+V.name+(V.id||'');$('#app').classList.toggle('noanim',k===lastKey);lastKey=k}sig=sigf();afterRender();
+  const mapfab=mm?`<div class="mapfab">${V.name==='rota'?`<button data-a="orient" title="${HM?'Mapa com a direção para cima (toca para o norte)':'Mapa com o norte para cima (toca para a direção)'}">${HM?'🧭':'🗺️'}</button>`:`<button data-a="peek" title="${peekMini?'Minimizar o mapa':'Maximizar o mapa'}">${peekMini?'🗗':'⤢'}</button>`}<button data-a="recentrar" title="Centralizar">🎯</button></div>`:'';
+  $('#app').innerHTML=`<header>${logoMini()}<button class="hb" data-a="opcoes" title="Opções e definições" aria-label="Opções">⚙️</button><span class="hname">${esc(u.nome)}</span><button class="hb av" data-a="go" data-v="perfil" title="O meu perfil" aria-label="O meu perfil">${avatar(u)}</button></header>${mapfab}<main class="${V.name==='track'&&peekMini?'mini':''}">${V.name==='track'?'<div class="handle" data-a="peek" title="Puxa para minimizar ou mostrar o mapa completo" aria-label="Minimizar ou expandir"></div>':''}${pushBanner()}${body(u)}${mm?'':rodape()}</main><div class="bn">${nv.map(n=>`<button class="${tabX(tab,u.role)===n[0]?'on':''}" data-a="go" data-v="${n[0]}"><svg viewBox="0 0 24 24"><path d="${IC[n[0]]}"/></svg>${n[1]}</button>`).join('')}</div>${avisoModal(u)}`;
+  {const mm=['track','rota'].includes(V.name);$('#app').classList.toggle('mapmode',mm);if(mm){const m=$('#map');let w=$('#mapwrap');if(!w){w=document.createElement('div');w.id='mapwrap'}if(m){w.appendChild(m);$('#app').insertBefore(w,$('main'))}}}{const k=u.id+V.name+(V.id||'');$('#app').classList.toggle('noanim',k===lastKey);lastKey=k}sig=sigf();afterRender();
 }
 
 /* ---------- Mapa ---------- */
@@ -932,7 +938,7 @@ function afterRender(){
   if(V.name==='track'||V.name==='rota'){const o=ord(V.id);if(!o)return;mkMap([o.lat,o.lng],15);
     mk.d=L.marker([o.lat,o.lng],{icon:dotIco(corAleatoria(o.id))}).addTo(map).bindPopup('Local de entrega');upd(true);
     if(V.name==='rota'){
-      if(!D.track[o.id]&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>setTrack(o.id,p.coords.latitude,p.coords.longitude),()=>toast('Ativa a localização para aparecer no mapa.'),{enableHighAccuracy:true});
+      if(!D.track[o.id]&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>setTrack(o.id,p.coords.latitude,p.coords.longitude,p.coords.heading),()=>toast('Ativa a localização para aparecer no mapa.'),{enableHighAccuracy:true});
       if(o.estado==='em_rota')garantirGps(o);
     }}
 }
@@ -960,23 +966,48 @@ function rota(ll){const d=mk.d.getLatLng(),a=[ll,[d.lat,d.lng]];
     mk.road=true;mk.l.setStyle({dashArray:null});mk.l.setLatLngs(r.geometry.coordinates.map(c=>[c[1],c[0]]));
     steps=(r.legs&&r.legs[0]&&r.legs[0].steps)||[];stepIdx=0;
     mk.min=Math.max(1,Math.round(r.duration/60));const i=$('#ri');if(i)i.textContent=(r.distance/1000).toFixed(1)+' km · cerca de '+mk.min+' min pela estrada';const i2=$('#ri2');if(i2)i2.textContent=(r.distance/1000).toFixed(1)+' km'}).catch(()=>{})}
+
+/* ---------- Orientação do mapa e estado local ---------- */
+let HM=true,HD={ang:null};const HDG={};
+const PROX={atribuido:{t:'1. Recolhi o pedido',a:'est',v:'recolhido'},recolhido:{t:'2. Iniciar entrega (GPS)',a:'iniciar',v:''},em_rota:{t:'3. Cheguei ao local',a:'est',v:'chegou'},chegou:{t:'4. Confirmar entrega',a:'confEntregue',v:''}};
+const LIDOS_K=()=>'kx_lidos_'+(SESS||'anon');
+const lidosLocal=()=>{try{return JSON.parse(localStorage.getItem(LIDOS_K())||'[]')}catch(e){return[]}};
+const avLerLocal=id=>{try{const a=lidosLocal();if(!a.includes(id)){a.push(id);localStorage.setItem(LIDOS_K(),JSON.stringify(a.slice(-300)))}}catch(e){}};
+function suaviza(hd){if(HD.ang==null){HD.ang=hd;return HD.ang}const df=((hd-HD.ang+540)%360)-180;HD.ang=(HD.ang+df*.5+360)%360;return HD.ang}
+function vistaOrientada(ll,fit){
+  const w=$('#mapwrap'),el=map.getContainer();if(!w||!el)return;
+  const W=w.clientWidth,H=w.clientHeight,D0=Math.ceil(Math.hypot(W,H))+8,a=HD.ang*Math.PI/180;
+  el.style.width=D0+'px';el.style.height=D0+'px';el.style.left='50%';el.style.top='50%';el.style.marginLeft=(-D0/2)+'px';el.style.marginTop=(-D0/2)+'px';
+  el.style.transform='rotate('+(-HD.ang).toFixed(1)+'deg)';
+  map.invalidateSize({animate:false});
+  if(map.dragging)map.dragging.disable();
+  const z=fit?17:map.getZoom(),d=H*.22;
+  const p=map.project(ll,z).add(L.point(-d*Math.sin(a),d*Math.cos(a)));
+  map.setView(map.unproject(p,z),z,{animate:!fit,duration:.5});
+}
+function vistaNorte(){const el=map.getContainer();el.style.cssText='';if(map.dragging)map.dragging.enable();map.invalidateSize({animate:false})}
 function upd(fit){const t=D.track[V.id];if(!map||!t||!mk.d)return;const ll=[t.lat,t.lng];
-  const o2=ord(V.id),vc=vehCor(E(o2.motoId)),pv=prevPos[V.id],br=pv?bearingDeg(pv[0],pv[1],ll[0],ll[1]):0;prevPos[V.id]=ll;
-  if(mk.m){mk.m.setLatLng(ll);mk.m.setIcon(navIco(vc,br))}else{mk.m=L.marker(ll,{icon:navIco(vc,br)}).addTo(map).bindPopup('Motoboy');fit=true}
+  const o2=ord(V.id),vc=vehCor(E(o2.motoId)),hd=HDG[V.id]!=null?HDG[V.id]:0;prevPos[V.id]=ll;
+  const orient=V.name==='rota'&&HM;
+  const rot=orient?suaviza(hd):hd;
+  if(mk.m){mk.m.setLatLng(ll);mk.m.setIcon(navIco(vc,rot))}else{mk.m=L.marker(ll,{icon:navIco(vc,rot)}).addTo(map).bindPopup('Motoboy');fit=true}
   checarVoz(ll);rota(ll);
+  if(orient){vistaOrientada(ll,fit);return}
+  if(map.getContainer().style.transform)vistaNorte();
   if(fit)map.fitBounds([ll,mk.d.getLatLng()],{paddingTopLeft:[30,30],paddingBottomRight:[30,Math.round(innerHeight*(peekMini?.18:.45))],maxZoom:17});
   else map.panInside(ll,{padding:[36,36],paddingTopLeft:[36,36],paddingBottomRight:[36,Math.round(innerHeight*(peekMini?.2:.48))]})}
 
 /* ---------- GPS do motoboy ---------- */
 let gpsRecebido=0,gpsEnviado=0,gpsUltimoErro='';
-function setTrack(id,la,lo){load();D.track[id]={lat:la,lng:lo,t:Date.now()};gpsRecebido++;
+function setTrack(id,la,lo,gh){const prev=D.track[id];D.track[id]={lat:la,lng:lo,t:Date.now()};gpsRecebido++;
+  if(gh!=null&&!isNaN(gh)&&gh>=0)HDG[id]=gh;else if(prev&&distKm(prev.lat,prev.lng,la,lo)>0.004)HDG[id]=bearingDeg(prev.lat,prev.lng,la,lo);
   if(Date.now()-lastPush>3000){lastPush=Date.now();gpsEnviado++;save()}
   if(V.name==='rota'&&V.id===id){upd();const d=$('#diag');if(d)d.innerHTML=diagMoto()}}
 function stopGps(){if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}if(simId){clearInterval(simId);simId=null}}
 function garantirGps(o){
   if(watchId!==null||simId!==null)return;
   if(!navigator.geolocation){gpsUltimoErro='Este navegador não tem GPS.';return}
-  watchId=navigator.geolocation.watchPosition(p=>setTrack(o.id,p.coords.latitude,p.coords.longitude),
+  watchId=navigator.geolocation.watchPosition(p=>setTrack(o.id,p.coords.latitude,p.coords.longitude,p.coords.heading),
     e=>{gpsUltimoErro={1:'Permissão de localização negada.',2:'Posição indisponível (ativa o GPS do telemóvel).',3:'Demorou demasiado a responder.'}[e.code]||e.message;
       const d=$('#diag');if(d)d.innerHTML=diagMoto();
       if(!tileWarn2){tileWarn2=true;toast('O GPS parou: '+gpsUltimoErro)}},
@@ -989,7 +1020,7 @@ function diagCli(o){const t=D.track[o.id];if(!t)return'📡 Ainda sem localizaç
 function iniciar(o){
   o.estado='em_rota';save();stopGps();
   if(!navigator.geolocation){toast('Sem GPS neste aparelho. Usa a simulação.');return}
-  watchId=navigator.geolocation.watchPosition(p=>setTrack(o.id,p.coords.latitude,p.coords.longitude),()=>toast('Não consegui o GPS. Ativa a localização ou usa a simulação.'),{enableHighAccuracy:true,maximumAge:2000});
+  watchId=navigator.geolocation.watchPosition(p=>setTrack(o.id,p.coords.latitude,p.coords.longitude,p.coords.heading),()=>toast('Não consegui o GPS. Ativa a localização ou usa a simulação.'),{enableHighAccuracy:true,maximumAge:2000});
   toast('Entrega iniciada. O cliente já te vê no mapa.');
 }
 function simular(o){o.estado='em_rota';save();stopGps();let n=0;const la=o.lat+0.012,lo=o.lng-0.012;
@@ -1239,7 +1270,10 @@ function act(a,d){
       const oid=o.id,nt=RV.emp;sb.from('reviews').insert(rows).then(x=>{if(x.error)return toast('Erro: '+x.error.message);const o2=ord(oid);if(o2){o2.nota=nt;save()}toast('Obrigado pela avaliação! 💛');confetti();V={name:'pedidos'};render()});return;}
     case'enviarPlat':{if(!RV.plat&&!val('cp').trim()&&!val('cf').trim())return toast('Escreve algo ou dá estrelas.');
       mailOp({nome:u.nome,tipo:u.role,nota:RV.plat,texto:val('cp').trim(),falta:val('cf').trim()});sb.from('reviews').insert({de:u.id,tipo:'plataforma',nota:RV.plat||null,texto:val('cp').trim()||null,falta:val('cf').trim()||null}).then(x=>{if(x.error)return toast('Erro: '+x.error.message);RV={emp:0,moto:0,plat:0};toast('Obrigado! Vamos ler com atenção. 💛');render()});return;}
-    case'recentrar':{if(!map)return;const o=ord(V.id),t=o&&D.track[o.id];if(!o)return;if(t)map.fitBounds([[t.lat,t.lng],[o.lat,o.lng]],{paddingTopLeft:[30,30],paddingBottomRight:[30,Math.round(innerHeight*.3)],maxZoom:17});else toast('Ainda sem localização do motoboy.');return;}
+    case'recentrar':{if(!map)return;const o=ord(V.id),t=o&&D.track[o.id];if(!o)return;if(V.name==='rota'&&HM&&t){HD.ang=null;return upd(true)}if(t)map.fitBounds([[t.lat,t.lng],[o.lat,o.lng]],{paddingTopLeft:[30,30],paddingBottomRight:[30,Math.round(innerHeight*.3)],maxZoom:17});else toast('Ainda sem localização do motoboy.');return;}
+    case'orient':HM=!HM;HD.ang=null;return render();
+    case'confEntregue':if(!confirm('Confirmas que entregaste o pedido ao cliente?'))return;return act('entregue',d);
+    case'confFalhou':if(!confirm('Registar que não conseguiste entregar este pedido?'))return;return act('falhou',d);
     case'voz':VOZ=!VOZ;if(VOZ)fala('Navegação por voz ativada.');return render();
     case'backfillPts':sb.rpc('dar_pontos_em_atraso').then(x=>{if(x.error)return toast('Erro: '+x.error.message);toast(x.data+' pedido(s) pontuados.');pull()});return;
     case'imprimirRecibo':window.print();return;
@@ -1267,7 +1301,7 @@ function act(a,d){
       const dest=AV.para?null:(val('avDest')||'todos'),nome=AV.para?(nomeDe(AV.para)||'esta conta'):({todos:'todos os utilizadores',cliente:'todos os clientes',empresa:'todas as empresas',motoboy:'todos os motoboys'})[dest];
       if(!confirm('Enviar este aviso a '+nome+'?'))return;
       sb.rpc('admin_enviar_aviso',{p_para:AV.para||null,p_alvo:dest,p_titulo:t,p_texto:x,p_nivel:val('avNiv')||'aviso',p_push:!!($('#avP')||{}).checked}).then(r=>{if(r.error)return toast('Erro: '+r.error.message);toast('Aviso enviado a '+(r.data||0)+' pessoa(s) ✅');AV.para=null;pull().then(()=>render())});return;}
-    case'avLer':{sb.from('avisos_lidos').insert({aviso_id:d.id,user_id:SESS}).then(()=>{});(D.avLidos=D.avLidos||[]).push({aviso_id:d.id,user_id:SESS});return render();}
+    case'avLer':{avLerLocal(d.id);if(!(D.avLidos||[]).some(l=>l.aviso_id===d.id&&l.user_id===SESS))(D.avLidos=D.avLidos||[]).push({aviso_id:d.id,user_id:SESS});sb.from('avisos_lidos').upsert({aviso_id:d.id,user_id:SESS},{onConflict:'aviso_id,user_id',ignoreDuplicates:true}).then(r=>{if(r&&r.error)console.warn('avisos_lidos:',r.error.message)});return render();}
     case'admBloq':{const m=prompt('Motivo do bloqueio (o utilizador vai ver esta mensagem):','Violação dos termos de uso');if(m===null)return;sb.rpc('admin_bloquear',{p_id:d.id,p_motivo:m}).then(r=>{if(r.error)return toast('Erro: '+r.error.message);toast('Conta bloqueada 🚫');pull().then(()=>render())});return;}
     case'admDesbloq':{if(!confirm('Desbloquear esta conta?'))return;sb.rpc('admin_desbloquear',{p_id:d.id}).then(r=>{if(r.error)return toast('Erro: '+r.error.message);toast('Conta desbloqueada ✅');pull().then(()=>render())});return;}
     case'admDel':{const c=E(d.id);if(!confirm('Excluir a conta de '+(c.nomeCom||c.nome||'')+'?\nEsta ação não pode ser desfeita.'))return;const m=prompt('Motivo (fica no registo):','');if(m===null)return;sb.rpc('admin_eliminar_conta',{p_id:d.id,p_motivo:m}).then(r=>{if(r.error)return toast('Erro: '+r.error.message);toast('Conta excluída 🗑️');V={name:'contas'};pull().then(()=>render())});return;}
