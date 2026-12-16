@@ -158,15 +158,7 @@ header .av{padding:0;background:none}header .av .avt{width:38px;height:38px;bord
 .porque{display:block;margin-top:6px;font-weight:600;color:#0b6b35}
 .pill{background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:600;white-space:nowrap;color:var(--ink);margin:0 4px 0 0}.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .parc .pr{cursor:pointer}
-@media(min-width:641px){
-  html{background:#d7dbd4}
-  body{display:flex;justify-content:center;padding-bottom:0}
-  #app{width:100%;max-width:480px;min-height:100vh;box-shadow:0 0 60px #00000022;position:relative}
-  .bn,#toast{left:50%!important;right:auto!important;transform:translateX(-50%);width:100%;max-width:480px}
-  .mapmode>.map{left:50%!important;right:auto!important;transform:translateX(-50%);width:100%;max-width:480px}
-  .mapmode main{left:50%!important;right:auto!important;transform:translateX(-50%);width:100%;max-width:480px}
-  main,.auth{max-width:460px}
-}
+
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .gcard{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 1px 4px #0002;cursor:pointer;transition:transform .15s}
 .gcard:active{transform:scale(.97)}
@@ -201,6 +193,70 @@ body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none
 .recibo .rtop{display:flex;align-items:center;gap:10px;margin-bottom:6px}.recibo small{color:var(--mut)}
 .rline{border-top:1px dashed var(--line);margin:10px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* ===== Layout responsivo: telemóvel · tablet · computador ===== */
+textarea{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:14px;font:inherit;margin-bottom:10px;background:#fff;resize:vertical}
+textarea:focus{border-color:var(--ink);outline:0}
+[data-theme=dark] textarea{background:#0f1813;color:var(--ink)}
+.hname{display:none}
+.authL,.authR{min-width:0}
+.legaldoc{max-width:820px;margin:0 auto}.legaldoc .card p{margin:6px 0 0;line-height:1.55}.legaldoc .card ul{margin:6px 0 0;padding-left:20px;line-height:1.55}
+.rodape{text-align:center;padding:22px 8px 8px;color:var(--mut);font-size:13px}
+.rodape .rl{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-bottom:8px}.rodape .rl span{cursor:pointer;text-decoration:underline}
+#ck{position:fixed;left:12px;right:12px;bottom:84px;z-index:90;background:#0F1512;color:#fff;border-radius:16px;padding:14px 16px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 40px #0006;font-size:14px}
+#ck span{flex:1;min-width:200px}#ck button{background:#FFD02E;color:#0F1512;border:0;border-radius:99px;padding:9px 18px;font-weight:700}#ck button.l{background:#ffffff1f;color:#fff}
+/* resumo profissional do admin */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:0 1px 2px #0001}
+.kpi small{display:block;color:var(--mut);font-size:12.5px}.kpi b{display:block;font-size:24px;letter-spacing:-.5px;margin:3px 0 1px}
+.delta{font-size:12px;font-weight:700}.delta.up{color:var(--ok)}.delta.dn{color:#C23B27}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}.dgrid .card{margin:0}
+.chbox{position:relative;height:230px;margin-top:8px}
+.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.tb th{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}.tb td{padding:9px 4px;border-bottom:1px solid var(--line)}
+.alerta{border-left:6px solid #FFC21A}
+.conf{display:flex;gap:12px;align-items:flex-start}.conf .ck{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none;background:var(--card);font-weight:800;color:#fff}.conf .ck.on{background:var(--ok);border-color:var(--ok)}
+@media(min-width:700px) and (max-width:1023px){
+  main{max-width:760px}.auth{max-width:560px}
+  .bn{left:0;right:0;margin:0 auto;width:min(760px,100%);border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0}
+  .grid2{grid-template-columns:repeat(3,1fr)}
+  #toast{left:0;right:0;margin:0 auto;width:min(520px,92vw)}
+  #ck{left:0;right:0;margin:0 auto;width:min(560px,94vw)}
+  .mapmode>.map,.mapmode main{left:0!important;right:0!important;margin:0 auto;width:min(760px,100%)}
+}
+@media(min-width:1024px){
+  :root{--side:248px}
+  body{padding-bottom:0}
+  header{height:64px;padding:0 28px}
+  .hname{display:block;color:#fff;font-weight:600;font-size:14px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bn{top:64px;bottom:0;left:0;right:auto;width:var(--side);flex-direction:column;justify-content:flex-start;gap:4px;padding:18px 12px;border-top:0;border-right:1px solid var(--line);overflow-y:auto}
+  .bn button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:9px 12px;font-size:15px;border-radius:14px}
+  .bn button:hover{background:var(--bg)}
+  .bn button.on{background:color-mix(in srgb,var(--sun) 30%,var(--card));color:var(--ink)}
+  .bn button .on svg,.bn button.on svg{background:none!important;width:24px!important;height:24px!important;padding:0!important;border-radius:0!important;animation:none!important}
+  main{max-width:none;margin:0 0 0 var(--side);padding:30px max(36px,calc((100vw - var(--side) - 1240px)/2)) 70px;display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:0 22px;align-items:start}
+  main>*:not(.card):not(.plan){grid-column:1/-1}
+  main>button{justify-self:start}main>.ghost{width:auto}main>.pri{width:auto;min-width:280px}
+  h2{font-size:28px}
+  .card{margin-bottom:20px}
+  .grid2{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+  .stat{gap:14px}
+  .card.row[data-a]:hover,.gcard:hover,.plan:hover{transform:translateY(-2px);box-shadow:0 8px 24px #00000026}
+  .map{height:64vh;min-height:420px}
+  .mapmode>.map{top:64px;left:var(--side);right:0;bottom:0;height:auto;min-height:0;border-radius:0}
+  .mapmode main{display:block;position:fixed;top:82px;bottom:18px;left:calc(var(--side) + 18px);right:auto;width:410px;max-height:none;margin:0;padding:20px;border-radius:22px}
+  .mapmode main.mini{display:none}
+  .mapfab{top:82px;right:18px}
+  .handle{display:none}
+  body.li #toast{left:var(--side);right:0;margin:0 auto;width:min(520px,90vw);bottom:28px}
+  body:not(.li) #toast{left:0;right:0;margin:0 auto;width:min(520px,90vw);bottom:28px}
+  body.li #ck{left:calc(var(--side) + 18px);right:auto;max-width:560px;bottom:18px}
+  body:not(.li) #ck{left:18px;right:auto;max-width:560px;bottom:18px}
+  .auth{max-width:520px;padding:44px 24px 60px}
+  .auth.wide{max-width:1160px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:0 52px;align-items:start}
+  .auth.wide>.rodape{grid-column:1/-1}
+  .auth.legalw{max-width:860px}
+}
 </style>
 </head>
 <body>
@@ -248,29 +304,42 @@ function snap(){SNAP={users:{},products:{},orders:{},track:{}};
   D.users.forEach(u=>SNAP.users[u.id]=JSON.stringify(fromU(u)));D.products.forEach(p=>SNAP.products[p.id]=JSON.stringify(fromP(p)));
   D.orders.forEach(o=>SNAP.orders[o.id]=JSON.stringify(fromO(o)));Object.keys(D.track).forEach(id=>SNAP.track[id]=JSON.stringify({order_id:id,lat:D.track[id].lat,lng:D.track[id].lng}))}
 const PUB_COLS='id,nome,role,emp_id,taxa,taxa_km,aberta,status,foto,bio,lat,lng,aprovada,nome_comercial,categoria,provincia,municipio,morada,horario,created_at';
-async function pull(){
-  if(busy)return;const my=seq,q=t=>sb.from(t).select('*');
+let PULLERR='';
+const PUB_MIN='id,nome,role,emp_id,taxa,aberta,status,foto,bio,lat,lng,aprovada,nome_comercial,categoria,provincia,municipio,morada,horario,created_at';
+async function pull(force){
+  if(busy&&!force)return;const my=seq,q=t=>sb.from(t).select('*');
   try{
-    const[pr,pd,sa]=await Promise.all([SESS?q('profiles'):sb.from('profiles').select(PUB_COLS),q('products'),q('assinaturas')]);let od={data:[]},tr={data:[]},ms={data:[]},pg={data:[]},rr={data:[]},cv={data:[]},cu={data:[]},cuu={data:[]},sp={data:[]},al={data:[]},av={data:[]},avl={data:[]};
+    let[pr,pd,sa]=await Promise.all([SESS?q('profiles'):sb.from('profiles').select(PUB_COLS),q('products'),q('assinaturas')]);
+    if(pr.error&&!SESS)pr=await sb.from('profiles').select(PUB_MIN);
+    let od={data:[]},tr={data:[]},ms={data:[]},pg={data:[]},rr={data:[]},cv={data:[]},cu={data:[]},cuu={data:[]},sp={data:[]},al={data:[]},av={data:[]},avl={data:[]},rc={data:[]};
     if(SESS)[od,tr,ms,pg,rr,cv,cu,cuu,sp,al,av,avl]=await Promise.all([q('orders'),q('tracking'),q('messages').order('created_at'),q('pagamentos'),q('reviews'),q('convites'),q('cupoes'),q('cupoes_uso'),q('suporte').order('created_at'),sb.from('admin_logs').select('*').order('created_at',{ascending:false}).limit(60),sb.from('avisos').select('*').order('created_at',{ascending:false}).limit(60),sb.from('avisos_lidos').select('aviso_id,user_id').limit(1000)]);
-    if(busy||my!==seq||[pr,pd,od,tr,ms].some(r=>r.error))return;
-    const users=pr.data.map(toU),roleOf={};users.forEach(u=>roleOf[u.id]=u.role);
-    const orders=od.data.map(toO);ms.data.forEach(m=>{const o=orders.find(x=>x.id===m.order_id);if(o)o.chat.push({de:roleOf[m.de],txt:m.txt,t:Date.parse(m.created_at)})});
-    const track={};tr.data.forEach(t=>track[t.order_id]={lat:t.lat,lng:t.lng,t:Date.parse(t.updated_at)});
+    if(!force&&(busy||my!==seq))return;
+    const crit=[pr,pd].concat(SESS?[od]:[]).find(r=>r.error);
+    if(crit){PULLERR=crit.error.message||'erro desconhecido';return}
+    PULLERR='';
+    const users=(pr.data||[]).map(toU),roleOf={};users.forEach(u=>roleOf[u.id]=u.role);
+    const meU=SESS&&users.find(u=>u.id===SESS);
+    if(meU&&meU.role==='admin')rc=await sb.from('reclamacoes').select('*').order('created_at',{ascending:false}).limit(200);
+    const orders=(od.data||[]).map(toO);(ms.data||[]).forEach(m=>{const o=orders.find(x=>x.id===m.order_id);if(o)o.chat.push({de:roleOf[m.de],txt:m.txt,t:Date.parse(m.created_at)})});
+    const track={};(tr.data||[]).forEach(t=>track[t.order_id]={lat:t.lat,lng:t.lng,t:Date.parse(t.updated_at)});
     const sub={};(sa.data||[]).forEach(a=>sub[a.emp_id]={plano:a.plano,ate:Date.parse(a.ate)});
-    D={users,products:pd.data.map(toP),orders,track,sub,pags:pg.data||[],revs:rr.data||[],convites:cv.data||[],cupoes:cu.data||[],cupUso:cuu.data||[],suporte:(sp.data||[]).map(toS),logs:al.data||[],avisos:av.data||[],avLidos:avl.data||[]};notifs();snap();refresh();
-  }catch(e){}
+    D={users,products:(pd.data||[]).map(toP),orders,track,sub,pags:pg.data||[],revs:rr.data||[],convites:cv.data||[],cupoes:cu.data||[],cupUso:cuu.data||[],suporte:(sp.data||[]).map(toS),logs:al.data||[],avisos:av.data||[],avLidos:avl.data||[],reclam:rc.data||[]};notifs();snap();refresh();
+  }catch(e){PULLERR=String((e&&e.message)||e)}
 }
+const MISS=new Set();let MISSW=false;
+const strip=o=>{const c={...o};MISS.forEach(k=>delete c[k]);return c};
+const W=async(mk,obj)=>{for(let i=0;i<10;i++){const r=await mk(strip(obj));const m=r&&r.error&&/Could not find the '([^']+)' column/.exec(r.error.message||'');if(m&&!MISS.has(m[1])){MISS.add(m[1]);continue}return r}return{error:{message:'Não foi possível guardar.'}}};
 function save(){
   seq++;busy++;const ops=[];
   const diff=(n,list,tbl,conv,key)=>{const cur={};list.forEach(x=>cur[x[key||'id']]=JSON.stringify(conv(x)));
-    for(const id in cur){if(!(id in SNAP[n]))ops.push(sb.from(tbl).insert(JSON.parse(cur[id])));else if(SNAP[n][id]!==cur[id])ops.push(sb.from(tbl).update(JSON.parse(cur[id])).eq('id',id))}
+    for(const id in cur){if(!(id in SNAP[n]))ops.push(W(o=>sb.from(tbl).insert(o),JSON.parse(cur[id])));
+      else if(SNAP[n][id]!==cur[id]){const a=JSON.parse(SNAP[n][id]),b=JSON.parse(cur[id]),ch={};for(const k in b)if(JSON.stringify(a[k])!==JSON.stringify(b[k]))ch[k]=b[k];if(Object.keys(ch).length)ops.push(W(o=>sb.from(tbl).update(o).eq('id',id),ch))}}
     for(const id in SNAP[n])if(!(id in cur))ops.push(sb.from(tbl).delete().eq('id',id));SNAP[n]=cur};
   diff('users',D.users,'profiles',fromU);diff('products',D.products,'products',fromP);diff('orders',D.orders,'orders',fromO);
   const cur={};Object.keys(D.track).forEach(id=>cur[id]=JSON.stringify({order_id:id,lat:D.track[id].lat,lng:D.track[id].lng}));
   for(const id in cur){if(!(id in SNAP.track))ops.push(sb.from('tracking').insert(JSON.parse(cur[id])));else if(SNAP.track[id]!==cur[id])ops.push(sb.from('tracking').update(JSON.parse(cur[id])).eq('order_id',id))}
   for(const id in SNAP.track)if(!(id in cur))ops.push(sb.from('tracking').delete().eq('order_id',id));SNAP.track=cur;
-  Promise.all(ops).then(rs=>{const er=rs.find(r=>r.error);if(er)toast('Erro ao guardar: '+er.error.message)}).finally(()=>{busy--;setTimeout(pull,250)});
+  Promise.all(ops).then(rs=>{const er=rs.find(r=>r.error);if(er)toast('Erro ao guardar: '+er.error.message);else if(MISS.size&&!MISSW){MISSW=true;toast('Falta atualizar a base de dados: corre o kamba-ESSENCIAL.sql no Supabase.')}}).finally(()=>{busy--;setTimeout(pull,250)});
 }
 const erroAuth=m=>/banned|suspend/i.test(m)?'Esta conta foi suspensa. Fala com o suporte.':/already|registered/i.test(m)?'Esse email já está registado.':/invalid login/i.test(m)?'Email ou senha errados.':/password/i.test(m)?'Senha inválida (mín. 8, com letras e números caracteres).':/fetch|network/i.test(m)?'Sem internet.':m;
 async function registar(nome,email,senha,tel,role,cod){
@@ -279,7 +348,7 @@ async function registar(nome,email,senha,tel,role,cod){
   const{data,error}=await sb.auth.signUp({email,password:senha});if(error)return toast(erroAuth(error.message));
   if(!data.session){reg=false;render();return toast('Enviámos um email de confirmação. Abre o link e depois entra com o teu email e senha.')}
   const r=await sb.from('profiles').insert({id:data.user.id,nome,role,tel:dig(tel)||null,termos_em:new Date().toISOString()});if(r.error)return toast('Erro: '+r.error.message);
-  SESS=data.user.id;SESSEMAIL=data.user.email||'';await pull();if(cod){await sb.rpc('registar_convite',{p_codigo:cod})}entrar(me())}
+  SESS=data.user.id;SESSEMAIL=data.user.email||'';await pull(true);if(cod){await sb.rpc('registar_convite',{p_codigo:cod})}entrar(me())}
 const urlB64=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const pushSuportado=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const iosSemApp=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone;
@@ -290,13 +359,13 @@ async function ativarPush(silencioso){
     if(Notification.permission!=='granted'){if(silencioso)return 0;const p=await Notification.requestPermission();if(p!=='granted')return toast('Sem permissão não conseguimos avisar-te.')}
     const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('sw')),6000))]);
     let sub=await reg.pushManager.getSubscription();
-    if(!sub){const k=await sb.functions.invoke('push',{body:{action:'chave'}});if(k.error||!k.data||!k.data.key)throw new Error('chave');
+    if(!sub){const k=await sb.functions.invoke('push',{body:{action:'chave'}});if(k.error||!k.data||!k.data.key)throw new Error('chave: '+(k.error?k.error.message:'sem resposta'));
       sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64(k.data.key)})}
     const j=sub.toJSON();
     const r=await sb.rpc('registar_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});
     if(r.error)throw r.error;
     if(!silencioso){toast('Avisos ativados 🔔');sb.functions.invoke('push',{body:{action:'teste'}});render()}
-  }catch(e){if(!silencioso)toast('Não foi possível ativar os avisos agora. Tenta mais tarde.')}}
+  }catch(e){if(!silencioso){const m=String((e&&e.message)||e||'');toast(/^sw$/.test(m)?'O serviço de avisos ainda não iniciou. Recarrega a página e tenta outra vez.':/^chave/.test(m)?'A função "push" não respondeu. No Supabase, confirma que está publicada em Edge Functions e com Verify JWT desligado.':/registar_push|PGRST202|find the function/i.test(m)?'Falta correr o SQL dos avisos (kamba-V4.2-push.sql).':'Não foi possível ativar os avisos: '+m.slice(0,90))}}}
 const syncPush=()=>{if(SESS&&pushSuportado()&&Notification.permission==='granted')ativarPush(true)};
 const pushBanner=()=>{
   if(!SESS||V.name!=='home'||!('Notification' in window)||Notification.permission!=='default')return '';
@@ -336,22 +405,22 @@ async function registarSocial(){
   if(emp)Object.assign(row,{nome_comercial:ncom,nif,categoria:cat,provincia:prov,municipio:mun,morada:mor,horario:hor||null,documento_path:docPath});
   const r=await sb.from('profiles').insert(row);
   if(r.error)return toast('Erro ao criar o perfil: '+r.error.message);
-  await pull();
+  await pull(true);
   if(cod){await sb.rpc('registar_convite',{p_codigo:cod})}
   DOCF=null;RF={};regRole='cliente';SOCIAL=false;
   const u=me();if(!u)return toast('Não foi possível concluir. Tenta outra vez.');
   entrar(u);PEND={};try{sessionStorage.removeItem('kx_pend')}catch(e){}}
 async function logar(email,senha){
   const{data,error}=await sb.auth.signInWithPassword({email,password:senha});if(error)return toast(erroAuth(error.message));
-  SESS=data.user.id;SESSEMAIL=data.user.email||'';await pull();const u=me();if(!u){SOCIAL=true;const md=(data.user&&data.user.user_metadata)||{};RF={nome:md.nome||'',tel:md.tel||'',email:SESSEMAIL};if(md.role==='empresa')regRole='empresa';toast('Completa a tua conta para continuar.');return render()}entrar(u)}
-async function sair(){try{const rg=await navigator.serviceWorker.getRegistration();const sb2=rg&&await rg.pushManager.getSubscription();if(sb2)await sb.rpc('remover_push',{p_endpoint:sb2.endpoint})}catch(e){}await sb.auth.signOut();SESS=null;SOCIAL=false;RF={};PEND={};try{sessionStorage.removeItem('kx_pend')}catch(e){}seenO=null;seenM=0;V={name:'home'};await pull();render()}
+  SESS=data.user.id;SESSEMAIL=data.user.email||'';await pull(true);const u=me();if(!u&&PULLERR){await sb.auth.signOut();SESS=null;render();return toast('Não foi possível carregar a tua conta ('+PULLERR+'). Corre o kamba-ESSENCIAL.sql no Supabase.')}if(!u){SOCIAL=true;const md=(data.user&&data.user.user_metadata)||{};RF={nome:md.nome||'',tel:md.tel||'',email:SESSEMAIL};if(md.role==='empresa')regRole='empresa';toast('Completa a tua conta para continuar.');return render()}entrar(u)}
+async function sair(){try{const rg=await navigator.serviceWorker.getRegistration();const sb2=rg&&await rg.pushManager.getSubscription();if(sb2)await sb.rpc('remover_push',{p_endpoint:sb2.endpoint})}catch(e){}await sb.auth.signOut();SESS=null;SOCIAL=false;RF={};PEND={};try{sessionStorage.removeItem('kx_pend')}catch(e){}seenO=null;seenM=0;V={name:'home'};await pull(true);render()}
 async function novoMoto(nome,email,senha,tel,empId,veiculo){
   if(!/^\d{9}$/.test(dig(tel)))return toast('Põe o telefone do motoboy (9 dígitos).');
   if(!nome||!email)return toast('Preenche o nome e o email.');if(!validaSenha(senha))return toast('A senha precisa de 8 caracteres, com letras e números.');
   const c2=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
   const{data,error}=await c2.auth.signUp({email,password:senha});if(error)return toast(erroAuth(error.message));
   const r=await c2.from('profiles').insert({id:data.user.id,nome,role:'motoboy',tel:dig(tel)||null,emp_id:empId,veiculo:veiculo||'moto'});if(r.error)return toast('Erro: '+r.error.message);
-  toast('Motoboy criado.');await pull();render()}
+  toast('Motoboy criado.');await pull(true);render()}
 const ord=id=>D.orders.find(o=>o.id===id);
 const E=id=>D.users.find(u=>u.id===id)||{};
 const LINK=()=>{const m=location.hash.match(/loja=([a-f0-9-]+)/);return m?m[1]:((PEND.loja&&/^[a-f0-9-]+$/.test(PEND.loja))?PEND.loja:null)};
@@ -359,7 +428,7 @@ const lojaLink=id=>location.href.split('#')[0]+'#loja='+id;
 function entrar(u){syncPush();const l=LINK();
   if(l&&u.role==='cliente'&&E(l).role==='empresa'){cart=[];cartEmp=l;V={name:'loja',id:l}}else V={name:'home'};return render()}
 const nomeDe=id=>(D.users.find(u=>u.id===id)||{}).nome||'';
-const sigf=()=>JSON.stringify([D.orders,D.products,D.users,D.sub,D.pags,D.revs,D.convites,(D.logs||[]).length,(D.avisos||[]).length,(D.avLidos||[]).length]);
+const sigf=()=>JSON.stringify([D.orders,D.products,D.users,D.sub,D.pags,D.revs,D.convites,(D.logs||[]).length,(D.avisos||[]).length,(D.avLidos||[]).length,(D.reclam||[]).length]);
 function amigavel(m){m=String(m);return /row-level security|permission denied|not authorized/i.test(m)?'Não tens permissão para fazer isto.':/jwt|token.*expired|not authenticated/i.test(m)?'A sessão expirou. Entra outra vez.':/failed to fetch|networkerror|load failed/i.test(m)?'Sem ligação à internet. Tenta outra vez.':m}
 function toast(t){t=amigavel(t);const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3500)}
 
@@ -396,7 +465,7 @@ const lblM=m=>({entrega:'🛵 Em entrega',disponivel:'🟢 Disponível',indispon
 const chip=m=>`<span class="tag st-${stM(m)}">${lblM(m)}</span>`;
 const pinfo=p=>`<div class="prod">${p.img?`<img class="pimg" src="${esc(p.img)}" loading="lazy" alt="">`:''}<div><b>${esc(p.nome)}</b><small>${esc(p.descr||'')}</small><small><b>${kz(p.preco)}</b></small></div></div>`;
 const stars=(k,t)=>`<div class="card"><b>${t}</b><div class="stars">${[1,2,3,4,5].map(n=>`<button data-a="star" data-k="${k}" data-v="${n}" class="${RV[k]>=n?'on':''}">★</button>`).join('')}</div></div>`;
-const typing=()=>(document.activeElement&&document.activeElement.matches('input,select'))||($('#pf')&&$('#pf').files.length);
+const typing=()=>(document.activeElement&&document.activeElement.matches('input,select,textarea'))||($('#pf')&&$('#pf').files.length);
 let CATF='',PCATF='';
 function destaques(){const ps=[];D.users.filter(e=>e.role==='empresa'&&ativa(e.id)).forEach(e=>{D.products.filter(p=>p.empId===e.id&&p.img&&p.stock!==0).forEach(p=>ps.push({...p,emp:e}))});
   if(!ps.length)return'';const marcados=ps.filter(p=>p.destaque),resto=ps.filter(p=>!p.destaque).sort(()=>Math.random()-.5);
@@ -440,7 +509,7 @@ const avatar=u=>u.foto?`<img class="avt" src="${esc(u.foto)}" alt="">`:`<span cl
 const perfilHtml=u=>`<div class="card pf"><label class="avbig">${avatar(u)}<span class="cam">📷</span><input id="fp" type="file" accept="image/*" hidden></label><h2 style="margin:10px 0 0">${esc(u.nome)}</h2><small>${({empresa:'Empresa',motoboy:'Motoboy',admin:'Administrador'})[u.role]||'Cliente'} · ${esc(SESSEMAIL)}</small><small>⭐ ${u.pontos||0} pontos de recompensa</small>${badge(u.id)?`<div>${badge(u.id)}</div>`:''}${cardNivel(u)}${u.role==='motoboy'?`<div class="card"><b>O meu veículo</b><select id="mv2">${Object.entries(VEICULOS).map(([k,v])=>`<option value="${k}" ${u.veiculo===k?'selected':''}>${v.ic} ${v.n}</option>`).join('')}</select><button class="pri sm" data-a="guardarVeiculo">Guardar</button></div>`:''}</div>
 <div class="card"><b>Os meus dados</b><input id="pn2" value="${esc(u.nome)}" placeholder="Nome"><input id="pt2" type="tel" value="${esc(u.tel||'')}" placeholder="Telefone (9 dígitos)">${u.role==='empresa'?`<input id="pb" value="${esc(u.bio||'')}" placeholder="Sobre a empresa (opcional)"><button class="ghost" data-a="locEmp" style="margin:0 0 10px">📍 ${u.lat!=null?'Atualizar':'Marcar'} a localização da loja (estou aqui)</button>`:''}<button class="pri sun" data-a="guardarPerfil">Guardar</button></div>
 <div class="card"><b>Convidar amigos 🎁</b><small>Cada amigo que criar conta dá-te 10 pontos${u.role==='empresa'?' e +7 dias grátis':''}. O teu código: <b>${meuCod(u)}</b> · ${nConv(u)} convidado(s)</small><button class="pri" data-a="convidar" style="margin-top:8px">Convidar pelo WhatsApp</button></div>
-${contactosHtml()}<button class="ghost" data-a="go" data-v="termos">📄 Termos e privacidade</button>${u.role!=='admin'?suporteBox(u.id):''}<button class="ghost" data-a="sair">Sair da conta</button>`;
+${privCard(u)}${contactosHtml()}<button class="ghost" data-a="go" data-v="termos">📄 Termos de uso</button>${u.role!=='admin'?suporteBox(u.id):''}<button class="ghost" data-a="sair">Sair da conta</button>`;
 function mapaEmp(){const pts=[];D.users.filter(e=>e.role==='empresa'&&e.lat!=null&&ativa(e.id)).forEach(e=>{
   L.marker([e.lat,e.lng],{icon:ico('🏪',(NV[nivel(e.id)]||0)>=2?'#FFD02E':'#0F1512')}).addTo(map).bindPopup(`<b>${esc(e.nome)}</b> ${badge(e.id)}<br><small>${nota(e.id)}</small><br><button class="pri sm" data-a="go" data-v="loja" data-id="${e.id}" style="margin-top:6px">Ver loja</button>`);pts.push([e.lat,e.lng])});
   if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:15});
@@ -473,7 +542,7 @@ const statusPlano=u=>{const a=(D.sub||{})[u.id],agora=Date.now(),R=' <button cla
   const d=Math.ceil(7-(agora-(u.criado||agora))/864e5);
   if(d>0)return `<div class="trial ${d<=2?'warn':''}">🎁 Teste grátis: faltam <b>${d} ${d===1?'dia':'dias'}</b>.${R}Ver planos</button></div>`;
   return `<div class="trial lock">🔒 Loja oculta: o teste e o plano terminaram. Os clientes já não te encontram nem fazem pedidos.${R}Escolher plano</button></div>`};
-const termosBody=()=>`<div class="card"><h2 style="margin:0 0 4px">Termos de uso e política de privacidade</h2><small>Versão de 27/11/2026 · documento provisório, a rever por advogado antes do lançamento público</small></div>
+const termosBody=()=>`<div class="card"><h2 style="margin:0 0 4px">Termos de uso e política de privacidade</h2><small>${lver}</small></div><div class="card"><small>Documentos relacionados: ${lnk('privacidade','Política de privacidade')} · ${lnk('cookies','Cookies')} · ${lnk('reclamacoes','Livro de reclamações')} · ${lnk('sobre','Informação legal')}</small></div>
 <div class="card"><b>1. O serviço</b><p>O Kamba Express liga clientes, empresas e motoboys para entregas com localização em tempo real. A Kamba Express não vende os produtos: a responsabilidade pelos produtos, preços e disponibilidade é da empresa.</p></div>
 <div class="card"><b>2. Contas</b><p>Deves dar dados verdadeiros e manter a senha em segredo. As empresas são aprovadas antes de aparecerem aos clientes. Podemos suspender contas que violem estes termos.</p></div>
 <div class="card"><b>3. Planos das empresas</b><p>Cada empresa tem 7 dias grátis desde a criação da conta. Depois, a loja precisa de um plano ativo: Básico (1 mês), Pro (6 meses) ou Premium (1 ano). A ativação acontece depois da confirmação do pagamento. Ao expirar, a loja tem 3 dias de tolerância; depois fica oculta até renovar.</p></div>
@@ -481,11 +550,13 @@ const termosBody=()=>`<div class="card"><h2 style="margin:0 0 4px">Termos de uso
 <div class="card"><b>5. Cancelamento e reembolso</b><p>O cliente pode cancelar enquanto o pedido estiver "Novo". Depois disso, o cancelamento depende da empresa. Cobranças duplicadas ou erros de entrega comprovados são analisados caso a caso. Pagamentos de planos já ativados não são reembolsáveis, salvo erro comprovado da plataforma.</p></div>
 <div class="card"><b>6. Motoboys</b><p>Os motoboys usam a localização apenas durante entregas em curso, tratam os dados dos clientes com confidencialidade e cumprem as leis de trânsito.</p></div>
 <div class="card"><b>7. Avaliações</b><p>As avaliações devem ser honestas. Podemos remover conteúdo ofensivo, falso ou que exponha dados pessoais.</p></div>
-<div class="card"><b>8. Privacidade</b><p>Recolhemos nome, email, telefone, localização (a marcada pelo cliente e a do motoboy durante a entrega), fotos de perfil e de produtos, comprovativos de pagamento e mensagens dos pedidos. Usamos estes dados para prestar o serviço, mostrar o motoboy ao cliente, processar pagamentos e garantir a segurança. Partilhamos apenas o necessário entre as partes do pedido e com prestadores técnicos (alojamento, base de dados e envio de emails). Não vendemos dados. Podes pedir acesso, correção ou eliminação dos teus dados pelo email kamba.express.fast@gmail.com. Aplica-se a lei angolana de proteção de dados pessoais (Lei n.º 22/11).</p></div>
+<div class="card"><b>8. Privacidade</b><p>Resumo (a política completa está em ${lnk('privacidade','Política de privacidade')}). Recolhemos nome, email, telefone, localização (a marcada pelo cliente e a do motoboy durante a entrega), fotos de perfil e de produtos, comprovativos de pagamento e mensagens dos pedidos. Usamos estes dados para prestar o serviço, mostrar o motoboy ao cliente, processar pagamentos e garantir a segurança. Partilhamos apenas o necessário entre as partes do pedido e com prestadores técnicos (alojamento, base de dados e envio de emails). Não vendemos dados. Podes pedir acesso, correção ou eliminação dos teus dados pelo email kamba.express.fast@gmail.com. Aplica-se a lei angolana de proteção de dados pessoais (Lei n.º 22/11).</p></div>
 <div class="card"><b>9. Licença de utilização e propriedade intelectual</b><p>A marca, o logótipo, o código e os conteúdos da Kamba Express são propriedade do seu titular. Concede-se-te uma licença pessoal, limitada, não exclusiva e revogável para usar o serviço. Não podes copiar, modificar, descompilar, revender ou usar a marca sem autorização escrita.</p></div>
 <div class="card"><b>10. Responsabilidade</b><p>O serviço é prestado como está. Não garantimos disponibilidade ininterrupta. A responsabilidade limita-se aos danos diretos, até ao valor pago nos últimos 3 meses.</p></div>
-<div class="card"><b>11. Alterações e lei aplicável</b><p>Podemos atualizar estes termos e avisamos na aplicação. Aplica-se a lei angolana. Litígios são submetidos aos tribunais de Luanda.</p></div>
-<div class="card"><b>12. Contactos</b><p>kamba.express.fast@gmail.com · 940 150 527</p></div>`;
+<div class="card"><b>11. Preços, pagamentos e faturação</b><p>Os preços estão em Kwanzas (Kz). Cada empresa define os preços dos seus produtos e é responsável pela fatura ou recibo fiscal dos produtos vendidos. O recibo mostrado na aplicação é um comprovativo do pedido. Os planos das empresas são pagos por transferência ou serviço de pagamento móvel, com referência única, e ficam ativos depois da confirmação.</p></div>
+<div class="card"><b>12. Reclamações e resolução de litígios</b><p>Podes reclamar a qualquer momento no ${lnk('reclamacoes','Livro de reclamações')} do site. Respondemos em regra no prazo de ${PRAZO_RESP}. Podes também recorrer ao Instituto Nacional de Defesa do Consumidor (INADEC).</p></div>
+<div class="card"><b>13. Alterações e lei aplicável</b><p>Podemos atualizar estes termos e avisamos na aplicação. Aplica-se a lei angolana. Litígios são submetidos aos tribunais de Luanda.</p></div>
+<div class="card"><b>14. Contactos</b><p>kamba.express.fast@gmail.com · 940 150 527</p></div>`;
 const termosView=()=>`<div class="auth"><button class="ghost" data-a="go" data-v="home">← Voltar</button>${termosBody()}</div>`;
 let regRole='cliente',RF={},DOCF=null;
 const PROVINCIAS=['Bengo','Benguela','Bié','Cabinda','Cuando Cubango','Cuanza Norte','Cuanza Sul','Cunene','Huambo','Huíla','Luanda','Lunda Norte','Lunda Sul','Malanje','Moxico','Namibe','Uíge','Zaire'];
@@ -548,7 +619,7 @@ const empresasTodas=()=>{const es=D.users.filter(x=>x.role==='empresa').slice().
 /* ===== Administração avançada ===== */
 const roleN={cliente:'Cliente',empresa:'Empresa',motoboy:'Motoboy',admin:'Admin'};
 let CF={q:'',f:'todos'},AV={para:null},PF='curso';
-const tabX=(t,r)=>r==='admin'?({contaVer:'contas',empresas:'mais',cupoes:'mais',avalia:'mais',hist:'mais',logs:'mais',suporteVer:'suporteAdm'}[t]||t):t;
+const tabX=(t,r)=>r==='admin'?({contaVer:'contas',empresas:'mais',cupoes:'mais',avalia:'mais',hist:'mais',logs:'mais',reclamacoes:'mais',conformidade:'mais',suporteVer:'suporteAdm'}[t]||t):t;
 const NOUSER='<button class="ghost" data-a="go" data-v="contas">← Contas</button><p class="empty">Esta conta já não existe.</p>';
 const NIV={info:['ℹ️','Informação'],aviso:['⚠️','Aviso'],grave:['🚨','Grave']};
 const dataC=t=>t?new Date(t).toLocaleDateString('pt-PT'):'-';
@@ -595,7 +666,7 @@ ${alvo?'':`<select id="avDest"><option value="todos">Todos os utilizadores</opti
 <label class="chk"><input id="avP" type="checkbox" checked> Enviar também notificação no telemóvel</label>
 <button class="pri" data-a="avEnviar">Enviar aviso</button></div>
 <h3>Enviados</h3>`+(hist.length?hist.map(a=>{const lidos=(D.avLidos||[]).filter(l=>l.aviso_id===a.id).length,n=NIV[a.nivel]||NIV.aviso;return `<div class="card"><b>${n[0]} ${esc(a.titulo)}</b><small>${esc(a.texto)}</small><small>Para: ${a.para?esc(nomeDe(a.para)||'conta removida'):({todos:'todos',cliente:'clientes',empresa:'empresas',motoboy:'motoboys'})[a.alvo_role||'todos']} · ${new Date(a.created_at).toLocaleString('pt-PT')} · lido por ${lidos}</small></div>`}).join(''):'<p class="empty">Ainda não enviaste avisos.</p>')};
-const maisHtml=()=>`<h2>Mais</h2>`+[['empresas','🏪','Empresas','Aprovar, recusar e ver todas'],['cupoes','🎟️','Cupões','Criar e sortear'],['avalia','⭐','Opiniões','O que dizem da plataforma'],['hist','📊','Resumo e gráficos','Receita, pedidos e pontos'],['logs','📜','Registo de ações','O que foi feito na administração']].map(x=>`<div class="card row" data-a="go" data-v="${x[0]}" style="cursor:pointer;gap:12px"><span style="font-size:24px">${x[1]}</span><div style="flex:1"><b>${x[2]}</b><small>${x[3]}</small></div><span>›</span></div>`).join('');
+const maisHtml=()=>`<h2>Mais</h2>`+[['empresas','🏪','Empresas','Aprovar, recusar e ver todas'],['cupoes','🎟️','Cupões','Criar e sortear'],['avalia','⭐','Opiniões','O que dizem da plataforma'],['hist','📊','Resumo e gráficos','Receita, pedidos, gráficos e relatórios'],['logs','📜','Registo de ações','O que foi feito na administração'],['reclamacoes','📕','Reclamações e pedidos','Livro de reclamações e pedidos de dados'],['conformidade','⚖️','Conformidade legal','O que falta para operar dentro da lei']].map(x=>`<div class="card row" data-a="go" data-v="${x[0]}" style="cursor:pointer;gap:12px"><span style="font-size:24px">${x[1]}</span><div style="flex:1"><b>${x[2]}</b><small>${x[3]}</small></div><span>›</span></div>`).join('');
 const logTxt=l=>{const d=l.detalhes||{},n=esc(nomeDe(l.alvo_id)||d.nome||'');return({bloquear_conta:'Bloqueou a conta de '+n+(d.motivo?': '+esc(d.motivo):''),desbloquear_conta:'Desbloqueou a conta de '+n,eliminar_conta:'Excluiu a conta de '+esc(d.nome||'')+(d.motivo?': '+esc(d.motivo):''),enviar_aviso:'Enviou o aviso “'+esc(d.titulo||'')+'” a '+esc(d.destino||''),dar_dias:'Deu '+(d.dias||0)+' dias de plano a '+n,ajustar_pontos:'Ajustou '+(d.delta>0?'+':'')+(d.delta||0)+' pontos a '+n+(d.motivo?' ('+esc(d.motivo)+')':''),cancelar_pedido:'Cancelou o pedido #'+esc(String(d.pedido||'').slice(0,6).toUpperCase())+(d.motivo?': '+esc(d.motivo):'')})[l.acao]||esc(l.acao)};
 const logsHtml=()=>`<button class="ghost" data-a="go" data-v="mais">← Mais</button><h2>Registo de ações</h2>`+((D.logs||[]).length?D.logs.map(l=>`<div class="card"><small>${new Date(l.created_at).toLocaleString('pt-PT')}</small><p style="margin:2px 0">${logTxt(l)}</p></div>`).join(''):'<p class="empty">Ainda sem ações registadas.</p>');
 const avisoModal=u=>{if(!u||u.role==='admin')return '';const lidos=new Set((D.avLidos||[]).filter(l=>l.user_id===u.id).map(l=>l.aviso_id));
@@ -625,10 +696,9 @@ ${o.items.map(i=>`<div class="row"><small>${i.q}× ${esc(i.nome)}</small><small>
 <button class="pri sun no-print" data-a="imprimirRecibo">🖨️ Imprimir / Guardar PDF</button>`};
 const gBtn=()=>`<button class="gbtn" data-a="google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</button><div class="ou"><span>ou com email</span></div>`;
 const completarView=()=>`<div class="auth">${capa()}<div class="card"><b>Quase lá!</b><small>Entraste com a conta Google${SESSEMAIL?' ('+esc(SESSEMAIL)+')':''}. Completa os dados para continuar.</small>${regHtml(true)}<button class="ghost" data-a="sairSocial">Usar outra conta</button></div><p class="legal"><span data-a="go" data-v="termos">Termos e privacidade</span></p></div>`;
-const authView=()=>`<div class="auth">${capa()}${LINK()&&E(LINK()).nome?`<div class="card"><b>${esc(E(LINK()).nome)}</b><small>Entra ou cria a tua conta para fazer o pedido.</small></div>`:''}
+const authView=()=>`<div class="auth wide"><div class="authL">${capa()}${LINK()&&E(LINK()).nome?`<div class="card"><b>${esc(E(LINK()).nome)}</b><small>Entra ou cria a tua conta para fazer o pedido.</small></div>`:''}
 <div class="card"><div class="seg"><button class="${reg?'':'on'}" data-a="setReg" data-v="0">Entrar</button><button class="${reg?'on':''}" data-a="setReg" data-v="1">Criar conta</button></div>${gBtn()}${reg?regHtml():`<input id="email" type="email" placeholder="Email"><input id="senha" type="password" placeholder="Senha"><button class="pri" data-a="login">Entrar</button>`}${reg?'':'<button class="ghost" data-a="esqueci">Esqueci a minha senha</button>'}</div>
-<p class="legal"><span data-a="go" data-v="termos">Termos e privacidade</span> · <span data-a="go" data-v="termos">Licença de utilização</span></p>
-${landing()}<h3 class="sec">Para empresas</h3>${planosHtml(true)}${contactosHtml(null)}</div>`;
+<p class="legal"><span data-a="go" data-v="termos">Termos</span> · <span data-a="go" data-v="privacidade">Privacidade</span> · <span data-a="go" data-v="reclamacoes">Livro de reclamações</span></p></div><div class="authR">${landing()}<h3 class="sec">Para empresas</h3>${planosHtml(true)}${contactosHtml(null)}</div>${rodape()}</div>`;
 async function registar2(){
   const v=id=>(($('#'+id)||{}).value||'').trim();
   const emp=regRole==='empresa';
@@ -662,7 +732,7 @@ async function registar2(){
   if(emp)Object.assign(row,{nome_comercial:ncom,nif,categoria:cat,provincia:prov,municipio:mun,morada:mor,horario:hor||null,documento_path:docPath});
   const r=await sb.from('profiles').insert(row);
   if(r.error)return toast('Erro ao criar o perfil: '+r.error.message);
-  await pull();
+  await pull(true);
   if(cod){await sb.rpc('registar_convite',{p_codigo:cod})}
   DOCF=null;RF={};regRole='cliente';
   const u=me();if(!u)return toast('Conta criada. Entra com o teu email e senha.');
@@ -705,6 +775,8 @@ const adminHtml=u=>{const v=V.name,pg=D.pags||[];
   if(v==='avisos')return avisosHtml();
   if(v==='mais')return maisHtml();
   if(v==='logs')return logsHtml();
+  if(v==='reclamacoes')return reclAdm();
+  if(v==='conformidade')return conformHtml();
   if(v==='empresas')return empresasTodas();
   if(v==='contas')return contasHtml();
   if(v==='suporteVer'){const uid=V.id,alvo=E(uid);return `<button class="ghost" data-a="go" data-v="suporteAdm">← Voltar</button><h2>${esc(alvo.nome||'Conta')}</h2><small class="hint">${({cliente:'Cliente',empresa:'Empresa',motoboy:'Motoboy'})[alvo.role]||''} · ${esc(alvo.tel||'')}</small>${suporteBox(uid)}`}
@@ -713,18 +785,7 @@ const adminHtml=u=>{const v=V.name,pg=D.pags||[];
     return `<h2>Conversas de suporte</h2>`+(linhas.length?linhas.map(x=>`<div class="card row" data-a="go" data-v="suporteVer" data-id="${x.uid}" style="cursor:pointer"><div><b>${esc(x.nome)}</b><small>${({cliente:'Cliente',empresa:'Empresa',motoboy:'Motoboy'})[x.role]||''}</small><small>${x.last?esc(x.last.txt.slice(0,48)):''}</small></div><span>›</span></div>`).join(''):'<p class="empty">Ainda sem conversas de suporte.</p>')}
   if(v==='cupoes')return cuponsAdmin();
   if(v==='avalia'){const rs=(D.revs||[]).filter(r=>r.tipo==='plataforma').slice().reverse();return `<h2>Opiniões da plataforma</h2>`+(rs.length?rs.map(r=>`<div class="card"><div class="row"><b>${esc(nomeDe(r.de))}</b><span style="color:#FFB800">${'★'.repeat(r.nota||0)}</span></div><small>${esc(r.texto||'')}</small>${r.falta?`<small><b>Falta:</b> ${esc(r.falta)}</small>`:''}</div>`).join(''):'<p class="empty">Ainda sem opiniões.</p>')}
-  if(v==='hist'){const c=r=>D.users.filter(x=>x.role===r).length,pagos=pg.filter(p=>p.estado==='pago');
-    const emps=D.users.filter(x=>x.role==='empresa'),empAp=emps.filter(x=>x.aprovada!==false).length,empPend=emps.length-empAp;
-    const hoje=new Date().toDateString(),pedHoje=D.orders.filter(o=>new Date(o.criado||0).toDateString()===hoje).length;
-    const emCurso=D.orders.filter(o=>ATIVOS.includes(o.estado)||o.estado==='novo'||o.estado==='aceite').length;
-    const pendPag=pg.filter(p=>['pendente','analise'].includes(p.estado)).length;
-    return `<h2>Resumo</h2>
-<div class="stat"><div><b>${c('cliente')}</b><small>clientes</small></div><div><b>${empAp}</b><small>empresas aprovadas</small></div><div><b>${c('motoboy')}</b><small>motoboys</small></div></div>
-<div class="stat"><div><b>${empPend}</b><small>empresas pendentes</small></div><div><b>${pedHoje}</b><small>pedidos hoje</small></div><div><b>${emCurso}</b><small>pedidos em curso</small></div></div>
-<div class="card"><b>Receita confirmada</b><p style="font-size:26px;margin:6px 0"><b>${kz(pagos.reduce((t,p)=>t+p.valor,0))}</b></p><small>${pagos.length} pagamentos pagos · ${pendPag} pendentes · ${D.orders.length} pedidos no total</small></div><div class="card"><b>Registo de ações do administrador</b>${(D.logs||[]).length?(D.logs||[]).slice(0,15).map(l=>{const d=l.detalhes||{};const txt={aprovar_empresa:'Aprovou a empresa '+esc(nomeDe(l.alvo_id)),rejeitar_empresa:'Recusou a empresa '+esc(nomeDe(l.alvo_id))+(d.motivo?': '+esc(d.motivo):''),criar_cupao:'Criou o cupão '+esc(d.codigo||''),sortear_cupao:'Sorteou o cupão '+esc(d.codigo||'')+' · vencedor: '+esc(d.vencedor||''),confirmar_pagamento:'Confirmou o pagamento de '+esc(nomeDe(d.emp_id))+' ('+kz(d.valor||0)+')',recusar_pagamento:'Recusou o pagamento de '+esc(nomeDe(d.emp_id))+' ('+kz(d.valor||0)+')'}[l.acao]||logTxt(l);return `<div class="rline"></div><small>${new Date(l.created_at).toLocaleString('pt-PT')}</small><p style="margin:2px 0">${txt}</p>`}).join(''):'<p class="empty">Ainda sem ações registadas.</p>'}</div>
-<div class="card"><b>Pedidos nos últimos 7 dias</b><canvas id="chPedidos" height="170"></canvas></div>
-<div class="card"><b>Receita por plano</b><canvas id="chReceita" height="170"></canvas></div>
-<div class="card"><b>Pontos de nível</b><small>Se ativaste os níveis depois de já teres entregas feitas, corre isto uma vez para dar os pontos em falta.</small><button class="ghost" data-a="backfillPts" style="margin-top:8px">Recalcular pontos de pedidos antigos</button></div>`}
+  if(v==='hist')return resumoHtml();
   const card=p=>{const pl=PLANOS.find(x=>x.k===p.plano)||{},aberto=['pendente','analise'].includes(p.estado);return `<div class="card"><div class="row"><b>${esc(nomeDe(p.emp_id))}</b><span class="tag ${p.estado==='pago'?'entregue':p.estado==='cancelado'?'recusado':'novo'}">${({pendente:'Aguarda',analise:'Em análise',pago:'Pago',cancelado:'Recusado'})[p.estado]}</span></div><small>${pl.n} · ${pl.t} · <b>${kz(p.valor)}</b> · ${esc(p.metodo||'')}${p.cupao?' · cupão '+esc(p.cupao):''}</small><small>Ref: <b>${esc(p.ref)}</b></small>${p.ia?`<small>🤖 ${esc(p.ia.decisao==='pago'?'Aprovado pela IA: ':p.ia.decisao==='cancelado'?'Recusado pela IA: ':'IA pede análise: ')+esc(p.ia.motivo||'')}</small>`:''}${p.comprovativo?`<button class="ghost" data-a="verComp" data-path="${esc(p.comprovativo)}">🧾 Ver comprovativo</button>`:'<small>Sem comprovativo ainda.</small>'}${aberto?`<div class="row" style="gap:8px;margin-top:8px"><button class="pri sun" data-a="admConf" data-id="${p.id}">Confirmar</button><button class="dan" data-a="admRec" data-id="${p.id}">Recusar</button></div>`:''}</div>`};
   const pend=pg.filter(p=>['pendente','analise'].includes(p.estado)).slice().reverse(),feitos=pg.filter(p=>!['pendente','analise'].includes(p.estado)).slice().reverse().slice(0,10);
   return empresasPend()+`<h2>Pagamentos</h2>`+(pend.length?pend.map(card).join(''):'<p class="empty">Sem pagamentos pendentes.</p>')+(feitos.length?`<h3 class="sec">Recentes</h3>`+feitos.map(card).join(''):'')};
@@ -758,7 +819,7 @@ const NOORD='<button class="ghost" data-a="go" data-v="home">Voltar</button><p c
 function body(u){
   const v=V.name;
   if(v==='perfil')return perfilHtml(u);
-  if(v==='termos')return '<button class="ghost" data-a="go" data-v="home">← Voltar</button>'+termosBody();
+  if(LEGAIS.includes(v))return '<button class="ghost" data-a="go" data-v="home">← Voltar</button>'+legalBody(v);
   if(v==='recibo'){const o=ord(V.id);return o?reciboHtml(o):'<p class="empty">Recibo não encontrado.</p>'}
   if(v==='chat'){const o=ord(V.id);if(!o)return '<p class="empty">Este pedido já não está disponível.</p>';const outro=u.role==='cliente'?(o.motoId||o.empId):o.cliId;return `<button class="ghost" data-a="go" data-v="${u.role==='cliente'?'pedidos':'home'}">Voltar</button><h2>Conversa</h2><small class="hint">Pedido de ${esc(nomeDe(o.cliId))} · ${esc(nomeDe(o.empId))}${o.motoId?' · Motoboy: '+esc(nomeDe(o.motoId)):''}</small>${outro?contacto(outro):''}${chatBox(o,u.role)}`}
   if(u.role==='admin')return adminHtml(u);
@@ -810,14 +871,14 @@ function body(u){
 }
 
 function render(){
-  killMap();if(RECOV){$('#app').innerHTML=recView();return}const u=me();document.body.dataset.role=u?u.role:'';
-  if(!u){$('#app').innerHTML=V.name==='termos'?termosView():((SESS&&SOCIAL)?completarView():authView());sig=sigf();return}
+  killMap();if(RECOV){$('#app').innerHTML=recView();return}const u=me();document.body.dataset.role=u?u.role:'';document.body.classList.toggle('li',!!u&&!u.bloqueado&&!u.eliminado);
+  if(!u){$('#app').innerHTML=LEGAIS.includes(V.name)?legalView():((SESS&&SOCIAL)?completarView():authView());sig=sigf();return}
   if(u.bloqueado||u.eliminado){$('#app').innerHTML=bloqueadoView(u);sig=sigf();return}
   const nv=navs[u.role];
   const tab=V.name==='chat'?(u.role==='cliente'?'pedidos':'home'):['loja','local'].includes(V.name)?'home':['track','avaliar'].includes(V.name)?'pedidos':V.name==='rota'?'home':V.name==='pagar'?'planos':V.name;
   const mm=['track','rota'].includes(V.name);
   const mapfab=mm?`<div class="mapfab"><button data-a="peek" title="${peekMini?'Minimizar o mapa':'Maximizar o mapa'}">${peekMini?'🗗':'⤢'}</button><button data-a="recentrar" title="Centralizar">🎯</button>${V.name==='rota'?`<button data-a="voz" title="Voz nas indicações">${VOZ?'🔊':'🔈'}</button>`:''}</div>`:'';
-  $('#app').innerHTML=`<header>${logoMini()}<button class="hb" data-a="opcoes" title="Opções e definições" aria-label="Opções">⚙️</button><button class="hb av" data-a="go" data-v="perfil" title="O meu perfil" aria-label="O meu perfil">${avatar(u)}</button></header>${mapfab}<main class="${mm&&peekMini?'mini':''}">${mm?'<div class="handle" data-a="peek" title="Puxa para minimizar ou mostrar o mapa completo" aria-label="Minimizar ou expandir"></div>':''}${pushBanner()}${body(u)}</main><div class="bn">${nv.map(n=>`<button class="${tabX(tab,u.role)===n[0]?'on':''}" data-a="go" data-v="${n[0]}"><svg viewBox="0 0 24 24"><path d="${IC[n[0]]}"/></svg>${n[1]}</button>`).join('')}</div>${avisoModal(u)}`;
+  $('#app').innerHTML=`<header>${logoMini()}<button class="hb" data-a="opcoes" title="Opções e definições" aria-label="Opções">⚙️</button><span class="hname">${esc(u.nome)}</span><button class="hb av" data-a="go" data-v="perfil" title="O meu perfil" aria-label="O meu perfil">${avatar(u)}</button></header>${mapfab}<main class="${mm&&peekMini?'mini':''}">${mm?'<div class="handle" data-a="peek" title="Puxa para minimizar ou mostrar o mapa completo" aria-label="Minimizar ou expandir"></div>':''}${pushBanner()}${body(u)}${mm?'':rodape()}</main><div class="bn">${nv.map(n=>`<button class="${tabX(tab,u.role)===n[0]?'on':''}" data-a="go" data-v="${n[0]}"><svg viewBox="0 0 24 24"><path d="${IC[n[0]]}"/></svg>${n[1]}</button>`).join('')}</div>${avisoModal(u)}`;
   {const mm=['track','rota'].includes(V.name);$('#app').classList.toggle('mapmode',mm);if(mm){const m=$('#map');if(m)$('#app').insertBefore(m,$('main'))}}{const k=u.id+V.name+(V.id||'');$('#app').classList.toggle('noanim',k===lastKey);lastKey=k}sig=sigf();afterRender();
 }
 
@@ -846,7 +907,9 @@ function showOpt(){const o=$('#opt'),u=me()||{};
     <p class="secmini">Mapa</p>
     <button class="ghost" data-a="resetMapa" style="margin:0 0 14px">🗺️ Repor mapa padrão</button>
     <p class="secmini">Ajuda</p>
-    <button class="ghost" data-a="go" data-v="termos" style="margin:0 0 8px">📄 Termos e privacidade</button>
+    <button class="ghost" data-a="go" data-v="termos" style="margin:0 0 8px">📄 Termos de uso</button>
+    <button class="ghost" data-a="go" data-v="privacidade" style="margin:0 0 8px">🔒 Política de privacidade</button>
+    <button class="ghost" data-a="go" data-v="reclamacoes" style="margin:0 0 8px">📕 Livro de reclamações</button>
     <button class="ghost" data-a="sair" style="margin:0 0 14px">🚪 Sair da conta</button>
     <button class="pri" style="margin-top:4px" data-a="fechar">Fechar</button>
   </div>`;
@@ -861,21 +924,6 @@ function frota(fit){if(!map)return;if(!mk.g)mk.g=L.layerGroup().addTo(map);mk.g.
     L.marker([o.lat,o.lng],{icon:dotIco(corAleatoria(o.id))}).addTo(mk.g).bindPopup(esc(nomeDe(o.cliId)));pts.push([o.lat,o.lng]);
     if(t){const pv=prevFrota[o.id],br=pv?bearingDeg(pv[0],pv[1],t.lat,t.lng):0;prevFrota[o.id]=[t.lat,t.lng];L.marker([t.lat,t.lng],{icon:navIco(vehCor(E(o.motoId)),br)}).addTo(mk.g).bindPopup(esc(nomeDe(o.motoId))+' · '+ES[o.estado]).bindTooltip(esc(nomeDe(o.motoId)),{permanent:true,direction:'top',offset:[0,-24],className:'lbl'});L.polyline([[t.lat,t.lng],[o.lat,o.lng]],{color:'#35E08C',weight:4,dashArray:'1 9',lineCap:'round'}).addTo(mk.g);pts.push([t.lat,t.lng])}});
   if(fit&&pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:16})}
-let chPed=null,chRec=null;
-function desenharGraficos(){
-  const cp=$('#chPedidos');
-  if(cp){const dias=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);dias.push(d)}
-    const labels=dias.map(d=>d.toLocaleDateString('pt-PT',{weekday:'short'}));
-    const dados=dias.map(d=>D.orders.filter(o=>new Date(o.criado||0).toDateString()===d.toDateString()).length);
-    if(chPed)chPed.destroy();
-    chPed=new Chart(cp,{type:'bar',data:{labels,datasets:[{data:dados,backgroundColor:'#FFC21A',borderRadius:6}]},
-      options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});}
-  const cr=$('#chReceita');
-  if(cr){const porPlano={basico:0,pro:0,premium:0};(D.pags||[]).forEach(p=>{if(p.estado==='pago'&&porPlano[p.plano]!=null)porPlano[p.plano]+=p.valor});
-    if(chRec)chRec.destroy();
-    chRec=new Chart(cr,{type:'bar',data:{labels:['Básico','Pro','Premium'],datasets:[{data:[porPlano.basico,porPlano.pro,porPlano.premium],backgroundColor:['#86AEFF','#6EDBA2','#FFD02E'],borderRadius:6}]},
-      options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});}
-}
 function afterRender(){
   if(V.name==='hist'&&(me()||{}).role==='admin')setTimeout(desenharGraficos,0);
   if(V.name==='equipa'&&$('#map')){mkMap([-8.839,13.289],12);frota(true)}
@@ -947,11 +995,214 @@ function iniciar(o){
 function simular(o){o.estado='em_rota';save();stopGps();let n=0;const la=o.lat+0.012,lo=o.lng-0.012;
   simId=setInterval(()=>{n++;const f=n/30;setTrack(o.id,la+(o.lat-la)*f,lo+(o.lng-lo)*f);if(n>=30){clearInterval(simId);simId=null;toast('Chegaste ao destino.')}},1500)}
 
+/* ---------- Legal, privacidade e conformidade ---------- */
+// PREENCHE estes dados da tua empresa: aparecem na página "Informação legal".
+const EMPRESA={denominacao:'Kamba Express',nif:'',sede:'',registo:'',tel:'940 150 527',email:'kamba.express.fast@gmail.com'};
+const PRAZO_RESP='15 dias',LEGAL_VER='16/12/2026';
+const LEGAIS=['termos','privacidade','cookies','reclamacoes','sobre'];
+const ldoc=(t,s)=>`<div class="card"><h2 style="margin:0 0 4px">${t}</h2><small>${s}</small></div>`;
+const lsec=(t,p)=>`<div class="card"><b>${t}</b>${p}</div>`;
+const lver=`Versão de ${LEGAL_VER} · documento provisório, a rever por advogado antes do lançamento público`;
+const lnk=(v,t)=>`<span data-a="go" data-v="${v}" style="text-decoration:underline;cursor:pointer;font-weight:600">${t}</span>`;
+const rodape=()=>`<footer class="rodape no-print"><div class="rl"><span data-a="go" data-v="termos">Termos</span><span data-a="go" data-v="privacidade">Privacidade</span><span data-a="go" data-v="cookies">Cookies</span><span data-a="go" data-v="reclamacoes">📕 Livro de reclamações</span><span data-a="go" data-v="sobre">Informação legal</span></div><small>© ${new Date().getFullYear()} ${esc(EMPRESA.denominacao)} · Preços em Kwanzas (Kz)</small></footer>`;
+const privacidadeBody=()=>ldoc('Política de privacidade',lver)+
+lsec('1. Quem trata os teus dados',`<p>${esc(EMPRESA.denominacao)}${EMPRESA.nif?' · NIF '+esc(EMPRESA.nif):''}${EMPRESA.sede?' · '+esc(EMPRESA.sede):''}. Para qualquer assunto sobre dados pessoais: <b>${esc(EMPRESA.email)}</b>. Aplica-se a lei angolana de proteção de dados pessoais (Lei n.º 22/11).</p>`)+
+lsec('2. Que dados recolhemos',`<ul><li><b>Conta:</b> nome, email, telefone e senha (a senha é guardada cifrada pelo serviço de autenticação). Com o login Google, recebemos o nome e o email da tua conta Google.</li><li><b>Empresas:</b> nome comercial, NIF, morada, categoria, horário e a certidão comercial ou alvará enviado.</li><li><b>Localização:</b> o local de entrega que o cliente marca no mapa, a posição do motoboy durante uma entrega e a localização da loja.</li><li><b>Pedidos e conversas:</b> itens, valores, estado do pedido e mensagens trocadas entre as partes e com o suporte.</li><li><b>Pagamentos de planos:</b> referência, valor, método e o comprovativo enviado.</li><li><b>Fotos:</b> foto de perfil e fotos de produtos.</li><li><b>Dados técnicos:</b> tipo de navegador e a subscrição de avisos, se ativares as notificações.</li></ul>`)+
+lsec('3. Para quê e com que base',`<ul><li><b>Prestar o serviço</b> (contrato): criar a conta, fazer e entregar pedidos, gerir planos e pagamentos.</li><li><b>Consentimento:</b> localização do dispositivo e notificações. Podes retirar nas definições do navegador a qualquer momento.</li><li><b>Segurança e prevenção de fraude</b> (interesse legítimo): verificar comprovativos, bloquear abusos.</li><li><b>Obrigações legais:</b> conservar registos e responder a autoridades quando a lei o exigir.</li></ul><p>Não vendemos dados e não os usamos para publicidade.</p>`)+
+lsec('4. Com quem partilhamos',`<ul><li><b>Entre as partes de um pedido:</b> a empresa vê o nome, o telefone e o local de entrega do cliente; o motoboy vê o local e o contacto durante a entrega; o cliente vê o motoboy e a empresa.</li><li><b>Alojamento e base de dados:</b> Supabase.</li><li><b>Login com Google:</b> Google.</li><li><b>Mapas:</b> OpenStreetMap (ou Esri como reserva) recebem o teu endereço IP ao carregar o mapa.</li><li><b>Avisos no telemóvel:</b> os serviços de notificações do teu navegador (Google, Apple ou Mozilla).</li><li><b>Leitura de comprovativos:</b> a imagem do comprovativo de pagamento pode ser analisada por um serviço de inteligência artificial (Anthropic) para extrair valor, data e destinatário. A decisão pode ser confirmada por um administrador.</li><li><b>Bibliotecas do site</b> (mapas, gráficos, base de dados) carregadas de redes de distribuição (cdnjs e jsDelivr).</li></ul>`)+
+lsec('5. Transferências para fora de Angola',`<p>Alguns destes prestadores têm servidores fora de Angola. Usamos apenas prestadores com medidas de segurança adequadas e enviamos só o necessário.</p>`)+
+lsec('6. Quanto tempo guardamos',`<p>A conta, enquanto estiver ativa. O rastreio de entregas antigas é apagado automaticamente. Ao eliminar a conta, os dados pessoais são anonimizados e só mantemos os registos de pedidos e pagamentos que tenhamos de conservar por razões legais ou contabilísticas.</p>`)+
+lsec('7. Os teus direitos',`<p>Podes pedir acesso, correção, eliminação ou oposição ao tratamento dos teus dados. Na aplicação, em <b>Perfil → Privacidade e dados</b>, podes descarregar os teus dados e pedir a eliminação da conta. Também podes usar o ${lnk('reclamacoes','formulário de reclamações e pedidos')} ou escrever para ${esc(EMPRESA.email)}. Se achares que os teus direitos não foram respeitados, podes queixar-te à Agência de Proteção de Dados de Angola.</p>`)+
+lsec('8. Segurança',`<p>Usamos ligações cifradas (HTTPS), acesso por conta, e guardamos documentos e comprovativos em armazenamento privado. Nenhum sistema é 100% seguro: se suspeitares de uso indevido da tua conta, fala connosco de imediato.</p>`)+
+lsec('9. Menores',`<p>O serviço não é destinado a menores de 18 anos.</p>`)+
+lsec('10. Alterações',`<p>Podemos atualizar esta política e avisamos na aplicação. Consulta também os ${lnk('termos','Termos de uso')} e a ${lnk('cookies','Política de cookies')}.</p>`);
+const cookiesBody=()=>ldoc('Cookies e armazenamento local',lver)+
+lsec('O que guardamos no teu dispositivo',`<p>O Kamba Express só usa armazenamento <b>essencial</b> para funcionar. Não usamos cookies de publicidade nem de seguimento.</p><ul><li><b>Sessão de login</b> (para não teres de entrar sempre).</li><li><b>Tema</b> claro ou escuro.</li><li><b>Preferência do mapa</b> e o aviso de que já viste este aviso.</li><li><b>Dados temporários</b> durante o login com Google (loja ou convite de onde vieste).</li></ul>`)+
+lsec('Serviços de terceiros',`<p>Ao entrares com o Google, ao carregares o mapa ou ao ativares notificações, os respetivos prestadores podem receber dados técnicos (como o endereço IP). Vê a ${lnk('privacidade','Política de privacidade')}.</p>`)+
+lsec('Como apagar',`<p>Podes apagar os dados do site nas definições do teu navegador. Ao fazê-lo, terás de entrar outra vez.</p>`);
+const sobreBody=()=>{const v=x=>x?esc(x):'<i>por preencher</i>';
+return ldoc('Informação legal',lver)+
+lsec('Identificação do prestador',`<small>Denominação: <b>${v(EMPRESA.denominacao)}</b></small><small>NIF: <b>${v(EMPRESA.nif)}</b></small><small>Sede: <b>${v(EMPRESA.sede)}</b></small><small>Registo comercial: <b>${v(EMPRESA.registo)}</b></small><small>Telefone e WhatsApp: <b>${esc(EMPRESA.tel)}</b></small><small>Email: <b>${esc(EMPRESA.email)}</b></small>`)+
+lsec('O que é o serviço',`<p>O Kamba Express é uma plataforma que liga clientes, empresas e motoboys. Os produtos são vendidos pelas empresas, que são responsáveis pelo preço, pela qualidade e pela fatura dos produtos. A Kamba Express fornece a tecnologia e, às empresas, os planos de acesso.</p>`)+
+lsec('Preços e pagamentos',`<p>Todos os preços estão em Kwanzas (Kz). O total do pedido (produtos e taxa de entrega) é mostrado antes de confirmares. Os planos das empresas custam: ${PLANOS.map(p=>`${p.n} (${p.t}) ${kz(p.p)}`).join(' · ')}. Métodos de pagamento dos planos: ${METODOS.map(m=>esc(m.n)).join(', ')}.</p>`)+
+lsec('Reclamações e resolução de litígios',`<p>Podes reclamar a qualquer momento no nosso ${lnk('reclamacoes','Livro de reclamações')}. Respondemos em regra no prazo de ${PRAZO_RESP}. Como consumidor, podes também recorrer ao Instituto Nacional de Defesa do Consumidor (INADEC) e aos tribunais angolanos.</p>`)+
+lsec('Outros documentos',`<p>${lnk('termos','Termos de uso')} · ${lnk('privacidade','Política de privacidade')} · ${lnk('cookies','Política de cookies')}</p>`)};
+let RECL_OK='';
+const reclamacoesBody=()=>{const u=me()||{};
+ if(RECL_OK)return ldoc('Livro de reclamações','Pedido registado')+`<div class="card"><b style="font-size:18px">✅ Recebemos o teu pedido</b><p>Protocolo: <b>${esc(RECL_OK)}</b>. Guarda este número. Respondemos em regra no prazo de ${PRAZO_RESP}, pelo contacto que indicaste.</p><button class="ghost" data-a="reclNova">Fazer outro pedido</button></div>`;
+ return ldoc('Livro de reclamações e pedidos',lver)+`<div class="card"><small>Usa este formulário para reclamar, sugerir melhorias, pedir acesso, correção ou eliminação dos teus dados, ou denunciar um abuso. Respondemos em regra no prazo de ${PRAZO_RESP}.</small></div>`+
+ `<div class="card"><select id="rtipo"><option value="reclamacao">Reclamação</option><option value="sugestao">Sugestão</option><option value="dados_acesso">Pedido de acesso ou correção dos meus dados</option><option value="dados_eliminacao">Pedido de eliminação dos meus dados</option><option value="denuncia">Denúncia de conteúdo ou abuso</option></select><input id="rnome" placeholder="O teu nome" value="${esc(u.nome||'')}" maxlength="120"><input id="rcont" placeholder="Email ou telefone para te respondermos" value="${esc(SESSEMAIL||u.tel||'')}" maxlength="160"><input id="rped" placeholder="Referência do pedido (opcional)" maxlength="60"><textarea id="rmsg" rows="5" maxlength="2000" placeholder="Descreve o assunto com o máximo de detalhe"></textarea><button class="pri sun" data-a="enviarRecl">Enviar</button></div>`+
+ `<div class="card"><small>Também podes escrever para <b>${esc(EMPRESA.email)}</b> ou ligar para <b>${esc(EMPRESA.tel)}</b>. Como consumidor, tens ainda o direito de recorrer ao INADEC.</small></div>`};
+const legalBody=v=>`<div class="legaldoc">${v==='privacidade'?privacidadeBody():v==='cookies'?cookiesBody():v==='sobre'?sobreBody():v==='reclamacoes'?reclamacoesBody():termosBody()}</div>`;
+const legalView=()=>`<div class="auth legalw"><button class="ghost" data-a="go" data-v="home">← Voltar</button>${legalBody(V.name)}${rodape()}</div>`;
+async function enviarRecl(){
+  const g=id=>(($('#'+id)||{}).value||'').trim();
+  const tipo=g('rtipo'),nome=g('rnome'),cont=g('rcont'),ped=g('rped'),msg=g('rmsg');
+  if(nome.length<2)return toast('Escreve o teu nome.');
+  if(!/^\S+@\S+\.\S+$/.test(cont)&&!/^\d{9}$/.test(dig(cont)))return toast('Põe um email ou um telefone de 9 dígitos para te respondermos.');
+  if(msg.length<15)return toast('Descreve o assunto (mínimo 15 caracteres).');
+  const id=uid();
+  const r=await sb.from('reclamacoes').insert({id,user_id:SESS||null,tipo,nome,contacto:cont,pedido_ref:ped||null,mensagem:msg.slice(0,2000)});
+  if(r.error)return toast('Não foi possível enviar ('+r.error.message+'). Escreve para '+EMPRESA.email+'.');
+  RECL_OK=id.slice(0,8).toUpperCase();render()}
+async function reclResolver(id){const t=prompt('Nota sobre a resposta dada (fica guardada):','');if(t===null)return;
+  const r=await sb.from('reclamacoes').update({estado:'resolvida',resposta:t.slice(0,1000)||null,resolvida_em:new Date().toISOString()}).eq('id',id);
+  if(r.error)return toast('Erro: '+r.error.message);toast('Marcada como resolvida ✅');pull().then(()=>render())}
+function reclAdm(){const rs=D.reclam||[],T={reclamacao:'Reclamação',sugestao:'Sugestão',dados_acesso:'Dados · acesso ou correção',dados_eliminacao:'Dados · eliminação',denuncia:'Denúncia'};
+  const dias=r=>Math.max(0,Math.floor((Date.now()-Date.parse(r.created_at))/864e5));
+  return `<h2>Reclamações e pedidos</h2><small class="hint">Responde em regra até ${PRAZO_RESP}. Contacta a pessoa pelo email ou telefone indicado e marca como resolvida.</small>`+(rs.length?rs.map(r=>`<div class="card ${r.estado==='aberta'?'o-novo':'o-entregue'}"><div class="row"><b>${esc(T[r.tipo]||r.tipo)}</b><span class="tag ${r.estado==='aberta'?'novo':'entregue'}">${r.estado==='aberta'?'Aberta':'Resolvida'}</span></div><small>Protocolo ${esc(String(r.id).slice(0,8).toUpperCase())} · ${new Date(r.created_at).toLocaleString('pt-PT')}${r.estado==='aberta'?' · há '+dias(r)+' dia(s)':''}</small><p style="margin:8px 0;white-space:pre-wrap">${esc(r.mensagem)}</p><small><b>${esc(r.nome)}</b> · ${esc(r.contacto)}${r.pedido_ref?' · pedido '+esc(r.pedido_ref):''}${r.user_id?' · com conta':''}</small>${r.resposta?`<small><b>Resposta:</b> ${esc(r.resposta)}</small>`:''}${r.estado==='aberta'?`<button class="pri sm" style="margin-top:8px" data-a="recRes" data-id="${r.id}">Marcar como resolvida</button>`:''}</div>`).join(''):'<p class="empty">Sem reclamações ou pedidos. 🎉</p>')}
+const CONF=[
+ ['ident','Identificação do prestador no site','Preenche a denominação, o NIF e a sede na constante EMPRESA no início do bloco legal do index.html.',()=>!!(EMPRESA.nif&&EMPRESA.sede)],
+ ['reclam','Livro de reclamações no site','Está em Informação legal → Livro de reclamações. O Decreto Presidencial n.º 234/16 exige livro de reclamações a quem presta serviços ao público: confirma com o advogado como se aplica a um serviço só online e se precisas também do livro físico.',()=>true],
+ ['docs','Termos, privacidade e cookies publicados','Estão no site em versão provisória.',()=>true],
+ ['adv','Revisão por advogado','Pede a um advogado para rever e adaptar os termos, a privacidade e os cookies à tua empresa.'],
+ ['reg','Empresa constituída, NIF e licença da atividade','Registo comercial, NIF e licenciamento da atividade de comércio e prestação de serviços.'],
+ ['apd','Proteção de dados (Lei n.º 22/11)','Confirma com o advogado a comunicação ou autorização do tratamento junto da Agência de Proteção de Dados (APD), principalmente por causa da localização.'],
+ ['fat','Faturação certificada','Os planos vendidos às empresas precisam de fatura ou recibo emitido em programa de faturação certificado pela AGT. A aplicação só mostra a referência do pagamento.'],
+ ['conta','Conta da empresa para receber pagamentos','Recebe os pagamentos numa conta ou serviço em nome da empresa, e não numa conta pessoal.'],
+ ['seg','Seguros e relação com os motoboys','Seguro dos veículos, acidentes de trabalho e se os motoboys são empregados ou prestadores de serviços: pede aconselhamento jurídico.'],
+ ['dom','Domínio próprio e email profissional','Por exemplo kambaexpress.ao, com HTTPS, no lugar de github.io.'],
+ ['bd','Base de dados em plano pago, com backups','O plano grátis pausa projetos parados e não garante backups.'],
+ ['mail','Confirmação de email e captcha ligados','Supabase → Authentication: ligar "Confirm email" e o captcha, e configurar um SMTP próprio.']];
+const confGet=()=>{try{return JSON.parse(localStorage.getItem('kx_conf')||'{}')||{}}catch(e){return{}}};
+function conformHtml(){const g=confGet(),feito=c=>c[3]?c[3]():!!g[c[0]],n=CONF.filter(feito).length;
+  return `<h2>Conformidade legal</h2><div class="card"><b>${n} de ${CONF.length} itens concluídos</b><div class="bar"><i style="width:${Math.round(n/CONF.length*100)}%"></i></div><small>Lista de apoio. Não substitui o aconselhamento de um advogado nem garante que o negócio cumpre toda a lei.</small></div>`+
+  CONF.map(c=>{const ok=feito(c);return `<div class="card conf"><div class="ck ${ok?'on':''}">${ok?'✓':''}</div><div style="flex:1"><b>${esc(c[1])}</b><small>${esc(c[2])}</small>${c[3]?'<small>(automático)</small>':`<button class="ghost sm" style="width:auto;margin:8px 0 0" data-a="confTog" data-id="${c[0]}">${ok?'Marcar como pendente':'Marcar como feito'}</button>`}</div></div>`}).join('')}
+/* ---------- Privacidade e dados (direitos do titular) ---------- */
+const privCard=u=>`<div class="card"><b>Privacidade e dados</b><small>Tens direito a aceder aos teus dados e a pedir a sua eliminação.</small><button class="ghost" data-a="exportarDados" style="margin-top:8px">⬇️ Descarregar os meus dados</button>${u.role==='admin'?'':'<button class="ghost" data-a="pedirEliminacao">🗑 Pedir a eliminação da minha conta</button>'}<button class="ghost" data-a="go" data-v="privacidade">🔒 Política de privacidade</button></div>`;
+function baixar(nome,txt,tipo){const b=new Blob([txt],{type:(tipo||'text/plain')+';charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}
+function exportarDados(){const u=me();if(!u)return;
+  const iso=t=>t?new Date(t).toISOString():null;
+  const dados={exportado_em:new Date().toISOString(),conta:{id:u.id,email:SESSEMAIL,nome:u.nome,tipo:u.role,telefone:u.tel||null,criada_em:iso(u.criado),pontos:u.pontos||0,nome_comercial:u.nomeCom||null,nif:u.nif||null,provincia:u.provincia||null,municipio:u.municipio||null,morada:u.morada||null},
+    pedidos:D.orders.filter(o=>o.cliId===u.id||o.empId===u.id||o.motoId===u.id).map(o=>({id:o.id,criado_em:iso(o.criado),estado:o.estado,itens:o.items,taxa:o.taxa,total:o.total,pagamento:o.pag||null})),
+    avaliacoes_feitas:(D.revs||[]).filter(r=>r.de===u.id),convites:(D.convites||[]).filter(c=>c.de===u.id||c.para===u.id)};
+  baixar('kamba-meus-dados.json',JSON.stringify(dados,null,2),'application/json');toast('Ficheiro descarregado.')}
+async function pedirEliminacao(){const u=me();if(!u)return;
+  if(!confirm('Pedir a eliminação da tua conta e dos teus dados pessoais?\nVamos analisar e confirmar contigo. Alguns registos de pedidos e pagamentos podem ter de ser mantidos por obrigação legal.'))return;
+  const id=uid(),r=await sb.from('reclamacoes').insert({id,user_id:SESS,tipo:'dados_eliminacao',nome:u.nome,contacto:SESSEMAIL||u.tel||'sem contacto',mensagem:'Pedido de eliminação da conta e dos dados pessoais, feito na aplicação.'});
+  if(r.error)return toast('Não foi possível enviar o pedido: '+r.error.message);toast('Pedido enviado. Protocolo '+id.slice(0,8).toUpperCase()+'.')}
+const csvCel=v=>{if(v==null)return '';const num=typeof v==='number';v=String(v);if(!num&&/^[=+\-@\t\r]/.test(v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csv=(cab,ls)=>'\ufeff'+[cab,...ls].map(l=>l.map(csvCel).join(';')).join('\r\n');
+const dataIso=t=>t?new Date(t).toISOString().slice(0,16).replace('T',' '):'';
+function aviso_cookies(){try{if(localStorage.getItem('kx_ck'))return}catch(e){return}
+  document.body.insertAdjacentHTML('beforeend','<div id="ck" class="no-print"><span>Usamos só armazenamento essencial (sessão, tema e mapa). Sem cookies de publicidade.</span><button class="l" data-a="go" data-v="cookies">Saber mais</button><button data-a="ckOk">Entendi</button></div>')}
+
+/* ---------- Resumo profissional do administrador ---------- */
+let RES={dias:30},CH={};
+const fmtK=n=>{n=Number(n)||0;return n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' M':n>=1e4?Math.round(n/1e3)+' mil':n>=1e3?(n/1e3).toFixed(1).replace('.0','')+' mil':String(Math.round(n))};
+const kzc=n=>Math.abs(n)>=1e6?(n/1e6).toFixed(2).replace('.',',')+' M Kz':kz(Math.round(n));
+const pctD=(a,b)=>b?Math.round((a-b)/b*100):(a?100:0);
+const CEST={novo:'#FFC21A',aceite:'#2BB3E0',atribuido:'#8B5CF6',recolhido:'#A78BFA',em_rota:'#2457F5',chegou:'#6D4AFF',entregue:'#12A150',falhou:'#E5533D',recusado:'#F28B7C',cancelado:'#9AA5A0'};
+function resumoData(){
+  const dias=RES.dias,now=Date.now(),DAY=864e5,t0=now-dias*DAY,tp=t0-dias*DAY,fim=now+1;
+  const O=D.orders||[],P=D.pags||[],US=D.users||[],inn=(t,a,b)=>t>=a&&t<b;
+  const soma=(a,f)=>a.reduce((t,x)=>t+(Number(f(x))||0),0),pt=p=>Date.parse(p.created_at||'')||0;
+  const oC=O.filter(o=>inn(o.criado||0,t0,fim)),oP=O.filter(o=>inn(o.criado||0,tp,t0));
+  const eC=oC.filter(o=>o.estado==='entregue'),eP=oP.filter(o=>o.estado==='entregue');
+  const pagos=P.filter(p=>p.estado==='pago');
+  const rC=soma(pagos.filter(p=>inn(pt(p),t0,fim)),p=>p.valor),rP=soma(pagos.filter(p=>inn(pt(p),tp,t0)),p=>p.valor);
+  const FIM=['entregue','falhou','cancelado','recusado'],acab=oC.filter(o=>FIM.includes(o.estado));
+  const sucesso=acab.length?Math.round(eC.length/acab.length*100):null;
+  const gC=soma(eC,o=>o.total),gP=soma(eP,o=>o.total);
+  const nUs=a=>US.filter(u=>u.role!=='admin'&&inn(u.criado||0,a,a===t0?fim:t0)).length,nC=nUs(t0),nP=nUs(tp);
+  const emps=US.filter(u=>u.role==='empresa'),empAp=emps.filter(e=>e.aprovada!==false),empAt=empAp.filter(e=>ativa(e.id));
+  let mrr=0;const planosAt={basico:0,pro:0,premium:0};
+  Object.entries(D.sub||{}).forEach(([id,a])=>{if(a.ate>now&&planosAt[a.plano]!=null){planosAt[a.plano]++;const pl=PLANOS.find(x=>x.k===a.plano);mrr+=pl?(pl.m||pl.p):0}});
+  const dd=[],cnt={},ent={},vol={};
+  for(let i=dias-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);dd.push(d)}
+  oC.forEach(o=>{const k=new Date(o.criado||0).toDateString();cnt[k]=(cnt[k]||0)+1;if(o.estado==='entregue'){ent[k]=(ent[k]||0)+1;vol[k]=(vol[k]||0)+(Number(o.total)||0)}});
+  const meses=[];for(let i=5;i>=0;i--){const a=new Date();a.setDate(1);a.setHours(0,0,0,0);a.setMonth(a.getMonth()-i);const b=new Date(a);b.setMonth(b.getMonth()+1);
+    meses.push({l:a.toLocaleDateString('pt-PT',{month:'short'}),v:soma(pagos.filter(p=>inn(pt(p),a.getTime(),b.getTime())),p=>p.valor)})}
+  const est={};oC.forEach(o=>est[o.estado]=(est[o.estado]||0)+1);
+  const horas=Array(24).fill(0);oC.forEach(o=>horas[new Date(o.criado||0).getHours()]++);
+  const met={};pagos.forEach(p=>{const m=(METODOS.find(x=>x.k===p.metodo)||{}).n||p.metodo||'Outro';met[m]=(met[m]||0)+1});
+  const porPlano={basico:0,pro:0,premium:0};pagos.forEach(p=>{if(porPlano[p.plano]!=null)porPlano[p.plano]+=Number(p.valor)||0});
+  const grp=(arr,key)=>{const m={};arr.forEach(o=>{const k=o[key];if(!k)return;(m[k]=m[k]||{n:0,v:0});m[k].n++;m[k].v+=Number(o.total)||0});return Object.entries(m).sort((a,b)=>b[1].v-a[1].v||b[1].n-a[1].n).slice(0,5)};
+  const revs=(D.revs||[]).filter(r=>r.tipo==='plataforma'&&r.nota),notaPl=revs.length?(revs.reduce((t,r)=>t+r.nota,0)/revs.length):null;
+  return{dias,oC,oP,eC,eP,rC,rP,gC,gP,sucesso,nC,nP,emps,empAp,empAt,mrr,planosAt,dd,cnt,ent,vol,meses,est,horas,met,porPlano,
+    topE:grp(eC,'empId'),topM:grp(eC,'motoId'),notaPl,nRev:revs.length,totPagos:soma(pagos,p=>p.valor),
+    ticket:eC.length?gC/eC.length:0,
+    pendPag:P.filter(p=>['pendente','analise'].includes(p.estado)).length,empPend:emps.filter(e=>e.aprovada===false).length,
+    reclAb:(D.reclam||[]).filter(r=>r.estado==='aberta').length,bloq:US.filter(u=>u.bloqueado&&!u.eliminado).length,
+    emCurso:O.filter(o=>['novo','aceite',...ATIVOS].includes(o.estado)).length,
+    us:{cliente:US.filter(u=>u.role==='cliente').length,empresa:emps.length,motoboy:US.filter(u=>u.role==='motoboy').length}}}
+function resumoHtml(){
+  const R=resumoData();
+  const k=(l,v,d,s)=>`<div class="kpi"><small>${l}</small><b>${v}</b>${d!=null?`<span class="delta ${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d)}% <small style="display:inline;font-weight:400">vs. anterior</small></span>`:''}${s?`<small>${s}</small>`:''}</div>`;
+  const pill=n=>`<button class="pill ${RES.dias===n?'on':''}" data-a="resDias" data-v="${n}">${n} dias</button>`;
+  const al=(n,t,v)=>n?`<div class="card row alerta" data-a="go" data-v="${v}" style="cursor:pointer"><span>${t}</span><b class="tag novo">${n}</b></div>`:'';
+  const alertas=al(R.pendPag,'💳 Pagamentos por rever','home')+al(R.empPend,'🏪 Empresas por aprovar','empresas')+al(R.reclAb,'📕 Reclamações e pedidos abertos','reclamacoes')+al(R.bloq,'🚫 Contas bloqueadas','contas');
+  const tab=(cab,rows)=>`<div style="overflow-x:auto"><table class="tb"><thead><tr>${cab.map((c,i)=>`<th${i?' style="text-align:right"':''}>${c}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' style="text-align:right"':''}>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cab.length}" class="empty">Sem dados neste período.</td></tr>`}</tbody></table></div>`;
+  const cv=(t,id,sub)=>`<div class="card"><b>${t}</b>${sub?`<small>${sub}</small>`:''}<div class="chbox"><canvas id="${id}"></canvas></div></div>`;
+  return `<div class="row no-print" style="flex-wrap:wrap"><h2 style="margin:8px 0">Resumo do negócio</h2><div style="display:flex;gap:6px">${[7,30,90].map(pill).join('')}</div></div>
+<small class="hint">Últimos ${R.dias} dias, comparado com os ${R.dias} dias anteriores.</small>
+${alertas?`<h3 class="sec">Precisa da tua atenção</h3>${alertas}`:'<div class="card"><b>✅ Tudo em dia</b><small>Sem pagamentos, empresas ou reclamações à espera.</small></div>'}
+<div class="kpis">
+${k('Receita de planos',kzc(R.rC),pctD(R.rC,R.rP),'Total desde o início: '+kzc(R.totPagos))}
+${k('Pedidos',R.oC.length,pctD(R.oC.length,R.oP.length),R.emCurso+' em curso agora')}
+${k('Volume entregue',kzc(R.gC),pctD(R.gC,R.gP),R.eC.length+' entregas')}
+${k('Ticket médio',kzc(R.ticket),null,'por pedido entregue')}
+${k('Taxa de sucesso',R.sucesso==null?'—':R.sucesso+'%',null,'entregues / terminados')}
+${k('Novos utilizadores',R.nC,pctD(R.nC,R.nP),R.us.cliente+' clientes · '+R.us.motoboy+' motoboys')}
+${k('Empresas ativas',R.empAt.length,null,'de '+R.empAp.length+' aprovadas')}
+${k('Receita mensal estimada',kzc(R.mrr),null,'planos ativos agora')}
+${k('Avaliação da plataforma',R.notaPl==null?'—':'★ '+R.notaPl.toFixed(1),null,R.nRev+' opinião(ões)')}
+</div>
+<div class="dgrid">
+${cv('Pedidos por dia','chDia','Pedidos criados e entregues')}
+${cv('Volume entregue por dia (Kz)','chVol')}
+${cv('Receita de planos por mês','chMes','Últimos 6 meses')}
+${cv('Estado dos pedidos','chEst','No período')}
+${cv('Horas de maior movimento','chHora','Pedidos por hora do dia')}
+${cv('Utilizadores por tipo','chUs')}
+${cv('Métodos de pagamento','chMet','Pagamentos de planos confirmados')}
+${cv('Receita por plano (Kz)','chPl')}
+</div>
+<div class="dgrid">
+<div class="card"><b>Melhores empresas</b><small>Por volume entregue no período</small>${tab(['Empresa','Entregas','Volume'],R.topE.map(([id,x])=>[esc(nomeDe(id)||'—'),x.n,kzc(x.v)]))}</div>
+<div class="card"><b>Melhores motoboys</b><small>Por entregas no período</small>${tab(['Motoboy','Entregas','Volume'],R.topM.map(([id,x])=>[esc(nomeDe(id)||'—'),x.n,kzc(x.v)]))}</div>
+<div class="card"><b>Planos ativos</b><small>Empresas com plano pago em vigor</small>${tab(['Plano','Empresas'],[['Básico',R.planosAt.basico],['Pro',R.planosAt.pro],['Premium',R.planosAt.premium]])}</div>
+</div>
+<div class="card no-print"><b>Relatórios</b><small>Para contabilidade e arquivo.</small><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="ghost sm" style="width:auto;margin:0" data-a="csvPed">⬇️ Pedidos (CSV)</button><button class="ghost sm" style="width:auto;margin:0" data-a="csvPag">⬇️ Pagamentos (CSV)</button><button class="ghost sm" style="width:auto;margin:0" data-a="imprimir">🖨 Imprimir resumo</button></div></div>
+<div class="card no-print"><b>Registo de ações do administrador</b>${(D.logs||[]).length?(D.logs||[]).slice(0,10).map(l=>{const d=l.detalhes||{};const txt={aprovar_empresa:'Aprovou a empresa '+esc(nomeDe(l.alvo_id)),rejeitar_empresa:'Recusou a empresa '+esc(nomeDe(l.alvo_id))+(d.motivo?': '+esc(d.motivo):''),criar_cupao:'Criou o cupão '+esc(d.codigo||''),sortear_cupao:'Sorteou o cupão '+esc(d.codigo||'')+' · vencedor: '+esc(d.vencedor||''),confirmar_pagamento:'Confirmou o pagamento de '+esc(nomeDe(d.emp_id))+' ('+kz(d.valor||0)+')',recusar_pagamento:'Recusou o pagamento de '+esc(nomeDe(d.emp_id))+' ('+kz(d.valor||0)+')'}[l.acao]||logTxt(l);return `<div class="rline"></div><small>${new Date(l.created_at).toLocaleString('pt-PT')}</small><p style="margin:2px 0">${txt}</p>`}).join(''):'<p class="empty">Ainda sem ações registadas.</p>'}</div>
+<div class="card no-print"><b>Pontos de nível</b><small>Se ativaste os níveis depois de já teres entregas feitas, corre isto uma vez para dar os pontos em falta.</small><button class="ghost" data-a="backfillPts" style="margin-top:8px">Recalcular pontos de pedidos antigos</button></div>`}
+function mkCh(id,cfg){const el=$('#'+id);if(!el)return;try{if(CH[id])CH[id].destroy()}catch(e){}CH[id]=new Chart(el,cfg)}
+function desenharGraficos(){
+  if(typeof Chart==='undefined'||!$('#chDia'))return;
+  const cs=getComputedStyle(document.documentElement),mut=cs.getPropertyValue('--mut').trim()||'#69756F',lin=cs.getPropertyValue('--line').trim()||'#E4E7E3';
+  Chart.defaults.color=mut;Chart.defaults.font.family='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  const R=resumoData(),base={responsive:true,maintainAspectRatio:false,animation:{duration:350}};
+  const eixos=(fy)=>({x:{grid:{display:false},ticks:{maxTicksLimit:R.dias>30?10:14,maxRotation:0}},y:{beginAtZero:true,grid:{color:lin},ticks:fy?{callback:v=>fmtK(v)}:{precision:0}}});
+  const sem={legend:{display:false}},leg={legend:{display:true,position:'bottom',labels:{boxWidth:10,padding:12}}};
+  const lab=R.dd.map(d=>d.toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit'}));
+  mkCh('chDia',{data:{labels:lab,datasets:[{type:'bar',label:'Pedidos',data:R.dd.map(d=>R.cnt[d.toDateString()]||0),backgroundColor:'#FFC21A',borderRadius:4},{type:'line',label:'Entregues',data:R.dd.map(d=>R.ent[d.toDateString()]||0),borderColor:'#12A150',backgroundColor:'#12A150',tension:.3,pointRadius:0,borderWidth:2}]},options:{...base,plugins:leg,scales:eixos(false)}});
+  mkCh('chVol',{type:'line',data:{labels:lab,datasets:[{label:'Kz',data:R.dd.map(d=>R.vol[d.toDateString()]||0),borderColor:'#2457F5',backgroundColor:'#2457F522',fill:true,tension:.3,pointRadius:0,borderWidth:2}]},options:{...base,plugins:sem,scales:eixos(true)}});
+  mkCh('chMes',{type:'bar',data:{labels:R.meses.map(m=>m.l),datasets:[{label:'Kz',data:R.meses.map(m=>m.v),backgroundColor:'#8B5CF6',borderRadius:6}]},options:{...base,plugins:sem,scales:eixos(true)}});
+  const ek=Object.keys(R.est);
+  mkCh('chEst',{type:'doughnut',data:{labels:ek.map(k=>ES[k]||k),datasets:[{data:ek.map(k=>R.est[k]),backgroundColor:ek.map(k=>CEST[k]||'#ccc'),borderWidth:0}]},options:{...base,plugins:leg,cutout:'62%'}});
+  mkCh('chHora',{type:'bar',data:{labels:R.horas.map((_,h)=>h+'h'),datasets:[{label:'Pedidos',data:R.horas,backgroundColor:'#FF9F1C',borderRadius:3}]},options:{...base,plugins:sem,scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0}},y:{beginAtZero:true,grid:{color:lin},ticks:{precision:0}}}}});
+  mkCh('chUs',{type:'doughnut',data:{labels:['Clientes','Empresas','Motoboys'],datasets:[{data:[R.us.cliente,R.us.empresa,R.us.motoboy],backgroundColor:['#FFC21A','#8B5CF6','#12A150'],borderWidth:0}]},options:{...base,plugins:leg,cutout:'62%'}});
+  const mk_=Object.keys(R.met);
+  mkCh('chMet',{type:'doughnut',data:{labels:mk_.length?mk_:['Sem pagamentos'],datasets:[{data:mk_.length?mk_.map(k=>R.met[k]):[1],backgroundColor:mk_.length?['#FF8A00','#6B7A83','#6D4AFF','#E5533D','#12A150','#2457F5']:['#E4E7E3'],borderWidth:0}]},options:{...base,plugins:leg,cutout:'62%'}});
+  mkCh('chPl',{type:'bar',data:{labels:['Básico','Pro','Premium'],datasets:[{label:'Kz',data:[R.porPlano.basico,R.porPlano.pro,R.porPlano.premium],backgroundColor:['#86AEFF','#6EDBA2','#FFD02E'],borderRadius:6}]},options:{...base,plugins:sem,scales:eixos(true)}});
+}
+
 /* ---------- Ações ---------- */
 function act(a,d){
   const u=me();const val=id=>($('#'+id)||{}).value||'';
   switch(a){
     case'toggleReg':reg=!reg;return render();
+    case'resDias':RES.dias=Number(d.v)||30;return render();
+    case'imprimir':return window.print();
+    case'csvPed':baixar('kamba-pedidos.csv',csv(['ID','Data','Cliente','Empresa','Motoboy','Estado','Pagamento','Taxa (Kz)','Total (Kz)'],D.orders.slice().sort((a,b)=>(b.criado||0)-(a.criado||0)).map(o=>[o.id,dataIso(o.criado),nomeDe(o.cliId),nomeDe(o.empId),nomeDe(o.motoId),ES[o.estado]||o.estado,o.pag||'',Number(o.taxa)||0,Number(o.total)||0])),'text/csv');return toast('Ficheiro descarregado.');
+    case'csvPag':baixar('kamba-pagamentos.csv',csv(['ID','Data','Empresa','Plano','Valor (Kz)','Método','Estado','Referência','Cupão'],(D.pags||[]).slice().sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)).map(p=>[p.id,dataIso(Date.parse(p.created_at)),nomeDe(p.emp_id),p.plano||'',Number(p.valor)||0,p.metodo||'',p.estado||'',p.ref||'',p.cupao||''])),'text/csv');return toast('Ficheiro descarregado.');
+    case'exportarDados':return exportarDados();
+    case'pedirEliminacao':return pedirEliminacao();
+    case'enviarRecl':return enviarRecl();
+    case'reclNova':RECL_OK='';return render();
+    case'recRes':return reclResolver(d.id);
+    case'confTog':{const g=confGet();g[d.id]=!g[d.id];try{localStorage.setItem('kx_conf',JSON.stringify(g))}catch(e){}return render();}
+    case'ckOk':{try{localStorage.setItem('kx_ck','1')}catch(e){}const c=$('#ck');if(c)c.remove();return;}
     case'seed':{if(D.users.length)return toast('Já existem dados neste navegador.');
       const e=uid(),c=uid(),m=uid();
       D.users.push({id:e,nome:'Pizzaria Kilamba',email:'e@t.com',senha:'123456',role:'empresa'},{id:c,nome:'Cliente Teste',email:'c@t.com',senha:'123456',role:'cliente'},{id:m,nome:'Moto Paulo',email:'m@t.com',senha:'123456',role:'motoboy',empId:e});
@@ -1079,11 +1330,12 @@ function refresh(){
 }
 setInterval(pull,20000);
 document.body.insertAdjacentHTML('beforeend','<div id="splash">'+logo(104)+'<div class="wm big">Kamba<b>Express</b></div><p>Entregas no ponto exato</p></div>');setTimeout(()=>{const x=$('#splash');if(x){x.classList.add('off');setTimeout(()=>x.remove(),800)}},1800);
-tema(localStorage.getItem('tema')||'claro');if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+aviso_cookies();tema(localStorage.getItem('tema')||'claro');if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('#app').innerHTML='<div class="spin"></div>';
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOV=true;render()}});
-(async()=>{if(/type=recovery/.test(location.hash))RECOV=true;if(LINK()||CONV())reg=true;const{data}=await sb.auth.getSession();SESS=data.session?data.session.user.id:null;SESSEMAIL=data.session?(data.session.user.email||''):'';await pull();
-  {const us=data.session&&data.session.user;if(us&&!me()&&us.app_metadata&&us.app_metadata.provider&&us.app_metadata.provider!=='email'){SOCIAL=true;const md=us.user_metadata||{};RF={nome:md.full_name||md.name||'',email:us.email||''}}}
+(async()=>{if(/type=recovery/.test(location.hash))RECOV=true;if(LINK()||CONV())reg=true;const{data}=await sb.auth.getSession();SESS=data.session?data.session.user.id:null;SESSEMAIL=data.session?(data.session.user.email||''):'';await pull(true);
+  if(PULLERR&&SESS)setTimeout(()=>toast('Erro ao carregar os dados: '+PULLERR+'. Corre o kamba-ESSENCIAL.sql no Supabase.'),900);
+  {const us=data.session&&data.session.user;if(us&&!me()&&!PULLERR&&us.app_metadata&&us.app_metadata.provider&&us.app_metadata.provider!=='email'){SOCIAL=true;const md=us.user_metadata||{};RF={nome:md.full_name||md.name||'',email:us.email||''}}}
   const u=me(),l=LINK();if(u&&u.role==='cliente'&&l&&E(l).role==='empresa'){cart=[];cartEmp=l;V={name:'loja',id:l}}
   if(u){PEND={};try{sessionStorage.removeItem('kx_pend')}catch(e){}syncPush()}
   render();sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},p=>{if(p.table==='tracking'){const r=p.new||{};if(r.order_id&&r.lat!=null){D.track[r.order_id]={lat:r.lat,lng:r.lng,t:Date.now()};if(!busy)refresh()}}else pull()}).subscribe()})();
