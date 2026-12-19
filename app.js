@@ -678,70 +678,13 @@ const ILU={
  pino:'<svg viewBox="0 0 96 96" aria-hidden="true"><rect x="8" y="14" width="80" height="68" rx="12" fill="#E2EEE2"/><path d="M8 56l30-16 24 12 26-14" fill="none" stroke="#fff" stroke-width="6"/><path d="M48 18c-10 0-17 7-17 16 0 13 17 30 17 30s17-17 17-30c0-9-7-16-17-16z" fill="#C23B27" stroke="#0F1512" stroke-width="3"/><circle cx="48" cy="34" r="6" fill="#fff"/></svg>',
  moto:'<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="26" cy="68" r="12" fill="#fff" stroke="#0F1512" stroke-width="4"/><circle cx="72" cy="68" r="12" fill="#fff" stroke="#0F1512" stroke-width="4"/><path d="M26 68l14-26h22l10 26M40 42l-6-12h-8M56 42l4-14h12" fill="none" stroke="#0F1512" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="22" width="22" height="18" rx="4" fill="#FFC21A" stroke="#0F1512" stroke-width="3"/></svg>',
  estrela:'<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="34" fill="#E8F7EE"/><path d="M48 22l8.5 17.2 19 2.8-13.7 13.4 3.2 18.9L48 65.4 31 74.3l3.2-18.9L20.5 42l19-2.8z" fill="#FFC21A" stroke="#0F1512" stroke-width="3" stroke-linejoin="round"/></svg>'};
-const introView=()=>{const preco=PROMO.ate>Date.now()?'Planos de lançamento a partir de '+kz(PLANOS[0].p)+'.':'Planos desde '+kz(PLANOS[0].p)+' por mês.';
-return `<div class="intro">
-<nav class="lp-nav" aria-label="Principal">${logoMini()}<div class="lp-nav-r"><button class="ghost sm" data-a="introEntrar">Entrar</button><button class="pri sm" data-a="introCriar">Criar conta</button></div></nav>
-<main id="main" class="lp-main" style="max-width:none;padding:0;margin:0;animation:none">
-<section class="lp-hero">
-<div class="lp-copy">
-<span class="eyebrow">📍 Entregas em Angola</span>
-<h1 class="ih">Entregas <em>no ponto exato</em></h1>
-<p class="isub">Pede às lojas da tua cidade, marca o local certo no mapa e acompanha o motoboy a chegar, em tempo real.</p>
+const introView=()=>`<div class="intro">${capa()}${promoBanner()}<h1 class="ih">Entregas no ponto exato</h1><p class="isub">Pede às lojas da tua cidade e vê o motoboy a chegar no mapa, em tempo real.</p>
+<div class="isteps">${[['loja','1. Escolhe a loja','Pesquisa empresas e vê o catálogo com fotos e preços.'],['pino','2. Marca o local','Põe o pino no mapa: sem explicar ruas nem ligar ao motoboy.'],['moto','3. Acompanha','Vê o motoboy a chegar, com tempo estimado, e fala com ele no chat.'],['estrela','4. Avalia','Dá a tua opinião e ganha pontos de recompensa.']].map(x=>`<div class="istep">${ILU[x[0]]}<b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div>
+<div class="card"><b>🏪 Tens uma loja ou restaurante?</b><small>Vende mais com o Kamba: 7 dias grátis para experimentar. ${PROMO.ate>Date.now()?'Planos em promoção de lançamento a partir de '+kz(PLANOS[0].p)+'.':'Planos desde '+kz(PLANOS[0].p)+' por mês.'}</small></div>
+<div class="card"><b>🛵 És motoboy?</b><small>Recebe entregas das lojas da tua zona e acompanha os teus ganhos.</small></div>
+<div class="card"><b>🔒 Seguro e transparente</b><small>Pagas diretamente à loja. A tua localização só é usada durante a entrega.</small></div>
 <div class="icta"><button class="pri sun" data-a="introCriar">Criar conta grátis</button><button class="ghost" data-a="introEntrar">Já tenho conta</button></div>
-<ul class="lp-checks"><li>Sem explicar ruas nem números</li><li>Motoboy visível no mapa durante a entrega</li><li>Pagas diretamente à loja</li></ul>
-</div>
-<div class="lp-art" aria-hidden="true"><div class="lp-map">
-<svg class="route" viewBox="0 0 460 380" preserveAspectRatio="none"><path d="M92 104 C 180 120, 200 240, 290 210 S 350 200, 380 214" fill="none" stroke="#2F6FEB" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/></svg>
-<div class="lp-pin a">${ILU.loja}</div><div class="lp-pin m">${ILU.moto}</div><div class="lp-pin b">${ILU.pino}</div>
-<div class="lp-sheet"><span class="lp-av">🛵</span><div><b>Motoboy a caminho</b><small>Chega ao teu ponto exato</small></div><span class="lp-eta">6 min</span></div>
-</div></div>
-</section>
-<section class="lp-sec" id="como">
-<p class="lp-kicker">Como funciona</p>
-<h2 class="lp-title">Quatro passos, sem complicação</h2>
-<p class="lp-lead">Feito para ruas sem nome e moradas difíceis de explicar.</p>
-<div class="isteps">${[['loja','1. Escolhe a loja','Pesquisa empresas e vê o catálogo com fotos e preços.'],['pino','2. Marca o local','Põe o pino no mapa, sem explicar ruas nem ligar ao motoboy.'],['moto','3. Acompanha','Vê o motoboy a chegar, com tempo estimado, e fala com ele no chat.'],['estrela','4. Avalia','Dá a tua opinião e ganha pontos de recompensa.']].map(x=>`<div class="istep">${ILU[x[0]]}<b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div>
-</section>
-<section class="lp-sec">
-<p class="lp-kicker">Para quem é</p>
-<h2 class="lp-title">Uma plataforma, três lados da entrega</h2>
-<div class="lp-aud">
-<div class="card"><span class="ico">🙋</span><b>Clientes</b><small>Procura lojas da tua zona, faz o pedido e marca o local exato no mapa.</small></div>
-<div class="card"><span class="ico">🏪</span><b>Lojas e restaurantes</b><small>Recebe pedidos, atribui motoboys e vende mais. 7 dias grátis para experimentar. ${preco}</small></div>
-<div class="card"><span class="ico">🛵</span><b>Motoboys</b><small>Recebe entregas das lojas da tua zona e acompanha os teus ganhos.</small></div>
-</div>
-</section>
-${promoBanner()}
-<section class="lp-sec">
-<p class="lp-kicker">Confiança</p>
-<h2 class="lp-title">Transparente do início ao fim</h2>
-<div class="lp-trust">
-<div class="card"><b>🔒 Dados com acesso controlado</b><small>Cada pessoa só vê os dados necessários para a sua entrega.</small></div>
-<div class="card"><b>📍 Localização só na entrega</b><small>A tua localização só é usada durante a entrega, para o motoboy chegar ao ponto certo.</small></div>
-<div class="card"><b>💳 Pagamento à loja</b><small>Pagas diretamente à loja, conforme os métodos que ela aceitar.</small></div>
-</div>
-</section>
-<section class="lp-sec">
-<p class="lp-kicker">Perguntas frequentes</p>
-<h2 class="lp-title">Dúvidas comuns</h2>
-<div class="lp-faq">
-<details><summary>Preciso de instalar alguma coisa?</summary><p>Não. Funciona no navegador do telemóvel ou do computador. Podes também adicioná-lo ao ecrã inicial para abrir como uma aplicação.</p></details>
-<details><summary>Como funciona a localização?</summary><p>Ao fazer o pedido, marcas o ponto exato no mapa. A tua localização só é usada durante a entrega, para a rota do motoboy.</p></details>
-<details><summary>Como pago?</summary><p>O pagamento é feito diretamente à loja, conforme os métodos que ela aceitar.</p></details>
-<details><summary>Sou loja. Quanto custa?</summary><p>Começas com 7 dias grátis. ${preco} Podes ver todos os planos depois de criar a conta.</p></details>
-</div>
-</section>
-<section class="lp-cta">
-<h2>Pronto para o teu próximo pedido?</h2>
-<p>Cria a tua conta grátis e começa hoje.</p>
-<div class="icta"><button class="pri sun" data-a="introCriar">Criar conta grátis</button><button class="ghost" data-a="introEntrar">Já tenho conta</button></div>
-</section>
-</main>
-<footer class="lp-foot">
-<p><b>Kamba Express</b> · <a href="mailto:kamba.express.fast@gmail.com">kamba.express.fast@gmail.com</a></p>
-<p class="legal"><span data-a="legal" data-v="termos">Termos de uso</span> · <span data-a="legal" data-v="privacidade">Privacidade</span> · <span data-a="legal" data-v="reclamacoes">Reclamações</span></p>
-</footer>
-</div>`};
+<p class="legal" style="text-align:center"><span data-a="legal" data-v="termos">Termos de uso</span> · <span data-a="legal" data-v="privacidade">Privacidade</span> · <span data-a="legal" data-v="reclamacoes">Reclamações</span></p></div>`;
 
 /* ---------- Segurança da conta ---------- */
 const segCard=u=>`<div class="card"><b>🔑 Segurança</b><small>Usa uma senha forte (8+ caracteres, com letras e números) e nunca a partilhes. Para ajudar alguém, cria uma conta de teste em vez de dar a tua.</small><input id="np1" type="password" autocomplete="new-password" placeholder="Nova senha"><input id="np2" type="password" autocomplete="new-password" placeholder="Repete a nova senha"><button class="ghost" data-a="mudarSenha">Alterar senha</button></div>`;

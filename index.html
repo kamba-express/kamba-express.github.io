@@ -1,71 +1,24 @@
 <!DOCTYPE html>
-<html lang="pt-AO">
+<html lang="pt">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="theme-color" content="#0F1512"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFC21A'/%3E%3Cpath d='M32 10c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16z' fill='%230F1512'/%3E%3C/svg%3E">
 <title>Kamba Express — Entregas no ponto exato</title>
-<meta name="description" content="Pede às lojas da tua cidade e acompanha o motoboy em tempo real no mapa. Kamba Express: entregas rápidas em Angola, com localização exata e pagamento fácil.">
-<meta name="application-name" content="Kamba Express">
-<meta name="author" content="Kamba Express">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="https://kamba-express.github.io/">
-<meta name="theme-color" content="#F6F5F1">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kamba Express">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Kamba Express">
-<meta property="og:locale" content="pt_PT">
-<meta property="og:url" content="https://kamba-express.github.io/">
-<meta property="og:title" content="Kamba Express — Entregas no ponto exato">
-<meta property="og:description" content="Pede às lojas da tua cidade e acompanha o motoboy em tempo real no mapa.">
-<meta property="og:image" content="https://kamba-express.github.io/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Kamba Express — entregas no ponto exato, com o motoboy a chegar em tempo real">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Kamba Express — Entregas no ponto exato">
-<meta name="twitter:description" content="Pede às lojas da tua cidade e acompanha o motoboy em tempo real no mapa.">
-<meta name="twitter:image" content="https://kamba-express.github.io/og-image.png">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://autmhnjruzqguadrafez.supabase.co" crossorigin>
-<link rel="dns-prefetch" href="https://tile.openstreetmap.org">
+<meta name="description" content="Peça às lojas da sua cidade e acompanhe o motoboy em tempo real no mapa. Kamba Express: entregas rápidas, com pagamento fácil.">
+<meta property="og:type" content="website"><meta property="og:title" content="Kamba Express — Entregas no ponto exato"><meta property="og:description" content="Peça às lojas da sua cidade e acompanhe o motoboy em tempo real no mapa."><meta property="og:image" content="icon-512.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<link rel="stylesheet" href="styles.css?v=20261219c">
-<style>
-/* Ecrã de arranque: aparece já no primeiro instante, antes de o JavaScript carregar */
-html{background:#F6F5F1}
-.boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(165deg,#FFFFFF 0%,#E4F3EC 60%,#F6F5F1 100%);color:#3A4540;text-align:center;padding:24px}
-.boot svg{width:84px;height:84px}
-.boot h1{margin:6px 0 0;font:800 34px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.8px;color:#1B2420}
-.boot h1 b{color:#1E7A55}
-.boot p{margin:0;font:15px/1.4 system-ui,sans-serif;opacity:.85}
-.boot i{width:26px;height:26px;margin-top:18px;border:3px solid #1E7A5533;border-top-color:#1E7A55;border-radius:50%;animation:bs .8s linear infinite}
-@keyframes bs{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.boot i{animation:none}}
-</style>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://kamba-express.github.io/#org","name":"Kamba Express","url":"https://kamba-express.github.io/","logo":"https://kamba-express.github.io/icon-512.png","email":"kamba.express.fast@gmail.com","areaServed":"AO","contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"kamba.express.fast@gmail.com","availableLanguage":["pt"]}},
-{"@type":"WebApplication","@id":"https://kamba-express.github.io/#app","name":"Kamba Express","url":"https://kamba-express.github.io/","description":"Plataforma de entregas que liga clientes, lojas e motoboys, com localização exata e acompanhamento em tempo real no mapa.","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":"pt","publisher":{"@id":"https://kamba-express.github.io/#org"}}
-]}
-</script>
+<link rel="stylesheet" href="styles.css?v=20261219">
+
 </head>
 <body>
 <a class="skip" href="#main">Saltar para o conteúdo</a>
-<noscript><div class="boot" style="z-index:9999"><h1>Kamba <b>Express</b></h1><p>O Kamba Express precisa de JavaScript ativo para funcionar.<br>Ativa-o nas definições do navegador e recarrega a página.</p></div></noscript>
-<div id="app"><div class="boot" role="status" aria-live="polite"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#FFC21A"/><path d="M32 10c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16z" fill="#0F1512"/><circle cx="32" cy="26" r="6" fill="#FFC21A"/></svg><h1>Kamba <b>Express</b></h1><p>Entregas no ponto exato</p><i></i></div></div><div id="opt"></div><div id="toast"></div>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script defer src="app.js?v=20261219c"></script>
+<noscript><p style="font:16px sans-serif;padding:24px;text-align:center">O Kamba Express precisa de JavaScript ativo para funcionar.</p></noscript>
+<div id="app"></div><div id="opt"></div><div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="app.js?v=20261219"></script>
 </body>
 </html>
