@@ -1,0 +1,4 @@
+Contact: mailto:kamba.express.fast@gmail.com
+Expires: 2027-12-19T00:00:00.000Z
+Preferred-Languages: pt, en
+Canonical: https://kamba-express.github.io/.well-known/security.txt

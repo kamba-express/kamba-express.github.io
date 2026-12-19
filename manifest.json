@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Kamba Express",
   "short_name": "Kamba",
-  "description": "Entregas no ponto exato, com o motoboy a chegar em tempo real.",
+  "description": "Pede às lojas da tua cidade e acompanha o motoboy a chegar, em tempo real no mapa.",
   "lang": "pt",
   "dir": "ltr",
   "start_url": "./",
@@ -18,10 +18,17 @@
   "categories": [
     "food",
     "shopping",
-    "business"
+    "business",
+    "lifestyle"
   ],
   "prefer_related_applications": false,
   "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "icon-192.png",
       "sizes": "192x192",
@@ -41,27 +48,8 @@
       "purpose": "maskable"
     }
   ],
-  "screenshots": [
-    {
-      "src": "screenshot-narrow-1.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Lojas da tua cidade"
-    },
-    {
-      "src": "screenshot-narrow-2.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Acompanha a entrega no mapa"
-    },
-    {
-      "src": "screenshot-wide-1.png",
-      "sizes": "1920x1080",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Painel no computador"
-    }
-  ]
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "handle_links": "preferred"
 }
