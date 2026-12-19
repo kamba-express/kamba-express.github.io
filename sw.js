@@ -1,5 +1,5 @@
 // Kamba Express — service worker (cache do "esqueleto" do site; nunca mexe em Supabase, mapas ou CDN)
-const V = 'kamba-v6';
+const V = 'kamba-v7';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
