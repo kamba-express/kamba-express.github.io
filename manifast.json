@@ -1,26 +1,44 @@
 {
-  "name": "Kamba Express — Entregas no ponto exato",
-  "short_name": "Kamba Express",
-  "description": "Peça às lojas da sua cidade e acompanhe o motoboy em tempo real no mapa.",
-  "start_url": "/",
-  "scope": "/",
+  "id": "./",
+  "name": "Kamba Express",
+  "short_name": "Kamba",
+  "description": "Entregas no ponto exato, com o motoboy a chegar em tempo real.",
+  "lang": "pt",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#0F1512",
   "theme_color": "#0F1512",
-  "lang": "pt",
+  "categories": [
+    "food",
+    "shopping",
+    "business"
+  ],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
