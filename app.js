@@ -229,10 +229,8 @@ const nConv=u=>(D.convites||[]).filter(c=>c.de===u.id).length;
 const logo=(z)=>`<svg width="${z||64}" height="${z||64}" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#FFB200"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M32 10c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16z" fill="#0F1512"/><circle cx="32" cy="26" r="9" fill="#FFD02E"/><path d="M29 21l8 5-8 5z" fill="#0F1512"/><path d="M6 46h10M3 53h14" stroke="#0F1512" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>`;
 const logoMini=()=>`<div class="lg">${logo(34)}<span class="wm">Kamba<b>Express</b></span></div>`;
 const avatar=u=>u.foto?`<img class="avt" src="${esc(u.foto)}" alt="">`:`<span class="avt">${esc(((u.nome||'?').trim()[0]||'?').toUpperCase())}</span>`;
-const perfilHtml0=u=>`<div class="card pf"><label class="avbig">${avatar(u)}<span class="cam">📷</span><input id="fp" type="file" accept="image/*" hidden></label><h2 style="margin:10px 0 0">${esc(u.nome)}</h2><small>${({empresa:'Empresa',motoboy:'Motoboy',admin:'Administrador'})[u.role]||'Cliente'} · ${esc(SESSEMAIL)}</small><small>⭐ ${u.pontos||0} pontos de recompensa</small>${badge(u.id)?`<div>${badge(u.id)}</div>`:''}${cardNivel(u)}${u.role==='motoboy'?`<div class="card"><b>O meu veículo</b><select id="mv2">${Object.entries(VEICULOS).map(([k,v])=>`<option value="${k}" ${u.veiculo===k?'selected':''}>${v.ic} ${v.n}</option>`).join('')}</select><button class="pri sm" data-a="guardarVeiculo">Guardar</button></div>`:''}</div>
-<div class="card"><b>Os meus dados</b><input id="pn2" value="${esc(u.nome)}" placeholder="Nome"><input id="pt2" type="tel" value="${esc(u.tel||'')}" placeholder="Telefone (9 dígitos)">${u.role==='empresa'?`<input id="pb" value="${esc(u.bio||'')}" placeholder="Sobre a empresa (opcional)"><button class="ghost" data-a="locEmp" style="margin:0 0 10px">📍 ${u.lat!=null?'Atualizar':'Marcar'} a localização da loja (estou aqui)</button>`:''}<button class="pri sun" data-a="guardarPerfil">Guardar</button></div>
-<div class="card"><b>Convidar amigos 🎁</b><small>Cada amigo que criar conta dá-te 10 pontos${u.role==='empresa'?' e +7 dias grátis':''}. O teu código: <b>${meuCod(u)}</b> · ${nConv(u)} convidado(s)</small><button class="pri" data-a="convidar" style="margin-top:8px">Convidar pelo WhatsApp</button></div>
-${contactosHtml()}<button class="ghost" data-a="go" data-v="termos">📄 Termos e privacidade</button>${u.role!=='admin'?suporteBox(u.id):''}<button class="ghost" data-a="sair">Sair da conta</button>`;
+const perfilHtml0=u=>`<div class="card pf"><label class="avbig">${avatar(u)}<span class="cam">📷</span><input id="fp" type="file" accept="image/*" hidden></label><h2 style="margin:10px 0 0">${esc(u.nome)}</h2><small>${({empresa:'Empresa',motoboy:'Motoboy',admin:'Administrador'})[u.role]||'Cliente'} · ${esc(SESSEMAIL)}</small><small>⭐ ${u.pontos||0} pontos de recompensa</small>${badge(u.id)?`<div>${badge(u.id)}</div>`:''}${cardNivel(u)}</div>
+<button class="pri" data-a="opcoes">⚙️ Definições</button>`;
 function mapaEmp(){const pts=[];D.users.filter(e=>e.role==='empresa'&&e.lat!=null&&ativa(e.id)).forEach(e=>{
   L.marker([e.lat,e.lng],{icon:ico('🏪',(NV[nivel(e.id)]||0)>=2?'#FFD02E':'#0F1512')}).addTo(map).bindPopup(`<b>${esc(e.nome)}</b> ${badge(e.id)}<br><small>${nota(e.id)}</small><br><button class="pri sm" data-a="go" data-v="loja" data-id="${e.id}" style="margin-top:6px">Ver loja</button>`);pts.push([e.lat,e.lng])});
   if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:15});
@@ -537,7 +535,7 @@ const legalRecl=()=>{const mine=SESS?(D.reclam||[]).filter(r=>r.user_id===SESS):
 const RE={aberta:'Aberta',em_analise:'Em análise',resolvida:'Resolvida',arquivada:'Arquivada'},RT={pedido:'Pedido ou entrega',pagamento:'Pagamento ou plano',conta:'Conta de utilizador',privacidade:'Privacidade e dados',outro:'Outro assunto'};
 const legalBody=()=>`<div class="parc no-print" style="padding:2px 2px 10px">${LT_TABS.map(t=>`<button class="pill ${LT===t[0]?'on':''}" data-a="legal" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`+({termos:legalTermos,privacidade:legalPriv,cookies:legalCookies,direitos:legalDireitos,reclamacoes:legalRecl}[LT]||legalTermos)()+legalId()+`<button class="ghost no-print" data-a="imprimir">🖨️ Imprimir esta página</button>`;
 const privCard=u=>`<div class="card"><b>🔒 Privacidade e dados</b><small>Tens direito a aceder, descarregar e eliminar os teus dados (Lei n.º 22/11).</small><button class="ghost" data-a="meusDados">⬇️ Descarregar os meus dados</button><button class="ghost" data-a="legal" data-v="privacidade">📄 Política de privacidade</button>${DEFER?`<button class="ghost" data-a="instalar">📲 Instalar o Kamba neste aparelho</button>`:''}${u.role==='admin'?'':`<button class="dan" data-a="eliminarConta" style="width:100%;margin-top:10px">🗑️ Eliminar a minha conta</button>`}</div>`;
-const perfilHtml=u=>perfilHtml0(u)+segCard(u)+privCard(u);
+const perfilHtml=u=>perfilHtml0(u);
 
 /* ---------- Dados pessoais, CSV ---------- */
 const csvEsc=v=>{v=v==null?'':String(v);return /[";\n,]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -818,23 +816,26 @@ function mkMap(c,z){map=L.map('map').setView(c,z);
   const t=L.tileLayer(u,{attribution:a,maxZoom:19,subdomains:'abcd'}).addTo(map);let erros=0;
   t.on('tileerror',()=>{erros++;if(erros>=5&&!usaReserva){usaReserva=true;localStorage.setItem('mapaReserva3','1');t.setUrl(MAPA_RESERVA);t.options.attribution=MAPA_RESERVA_ATR}
     else if(!tileWarn){tileWarn=true;toast('O mapa está a demorar a carregar. Vê a tua internet.')}})}
-function showOpt(){const o=$('#opt'),u=me()||{};
-  o.innerHTML=`<div class="sheet">
-    <h2>Opções</h2>
-    <p class="secmini">Conta</p>
-    <p class="hint">O meu telefone (para chamadas)</p>
-    <div class="row" style="margin-bottom:14px"><input id="mt2" type="tel" value="${esc(u.tel||'')}" style="margin:0"><button class="pri sm" data-a="meutel">Guardar</button></div>
-    <p class="secmini">Notificações</p>
-    <button class="ghost" data-a="notif" style="margin:0 0 14px">🔔 Ativar notificações e som</button>
-    <p class="secmini">Aparência</p>
-    <button class="ghost" data-a="tema" style="margin:0 0 14px">🌙 Modo escuro / claro</button>
-    <p class="secmini">Mapa</p>
-    <button class="ghost" data-a="resetMapa" style="margin:0 0 14px">🗺️ Repor mapa padrão</button>
-    <p class="secmini">Ajuda</p>
-    <button class="ghost" data-a="go" data-v="termos" style="margin:0 0 8px">📄 Termos e privacidade</button>
-    <button class="ghost" data-a="sair" style="margin:0 0 14px">🚪 Sair da conta</button>
-    <button class="pri" style="margin-top:4px" data-a="fechar">Fechar</button>
-  </div>`;
+let OPTCAT='';
+function optCats(u){const c=[['dados','👤','Perfil','Nome, telefone e dados da conta'],['seg','🔑','Segurança','Alterar a senha'],['notif','🔔','Notificações','Avisos e som'],['aparencia','🎨','Aparência e mapa','Modo escuro e mapa'],['armazenamento','💾','Armazenamento','Espaço usado e limpeza'],['privacidade','🛡️','Privacidade e dados','Descarregar ou eliminar'],['convites','🎁','Convidar amigos','Código e pontos']];
+  if(u.role!=='admin')c.push(['suporte','💬','Ajuda e suporte','Falar com a equipa']);else c.push(['suporte','💬','Contactos e termos','Contactos da Kamba']);return c}
+function optCorpo(k,u){
+  if(k==='dados')return `<div class="card"><input id="pn2" value="${esc(u.nome)}" placeholder="Nome"><input id="pt2" type="tel" value="${esc(u.tel||'')}" placeholder="Telefone (9 dígitos)">${u.role==='empresa'?`<input id="pb" value="${esc(u.bio||'')}" placeholder="Sobre a empresa (opcional)"><button class="ghost" data-a="locEmp" style="margin:0 0 10px">📍 ${u.lat!=null?'Atualizar':'Marcar'} a localização da loja (estou aqui)</button>`:''}<button class="pri sun" data-a="guardarPerfil">Guardar</button></div>${u.role==='motoboy'?`<div class="card"><b>O meu veículo</b><select id="mv2">${Object.entries(VEICULOS).map(([k,v])=>`<option value="${k}" ${u.veiculo===k?'selected':''}>${v.ic} ${v.n}</option>`).join('')}</select><button class="pri sm" data-a="guardarVeiculo">Guardar</button></div>`:''}`;
+  if(k==='seg')return segCard(u);
+  if(k==='notif')return `<button class="ghost" data-a="notif">🔔 Ativar notificações e som</button><button class="ghost" data-a="ativarPush">📲 Receber avisos com o app fechado</button>`;
+  if(k==='aparencia')return `<button class="ghost" data-a="tema">🌙 Modo escuro / claro</button><button class="ghost" data-a="resetMapa">🗺️ Repor mapa padrão</button>`;
+  if(k==='armazenamento')return `<div class="card"><b>Espaço usado neste aparelho</b><p id="espaco" class="hint">A calcular…</p><small>Limpar apaga os ficheiros temporários do site. A conta e os pedidos não são apagados.</small><button class="ghost" data-a="limparCache">🧹 Limpar ficheiros temporários</button></div>`;
+  if(k==='privacidade')return privCard(u);
+  if(k==='convites')return `<div class="card"><small>Cada amigo que criar conta dá-te 10 pontos${u.role==='empresa'?' e +7 dias grátis':''}. O teu código: <b>${meuCod(u)}</b> · ${nConv(u)} convidado(s)</small><button class="pri" data-a="convidar" style="margin-top:8px">Convidar pelo WhatsApp</button></div>`;
+  return `${u.role!=='admin'?suporteBox(u.id):''}${contactosHtml()}<button class="ghost" data-a="go" data-v="termos">📄 Termos e privacidade</button>`}
+function optDesenhar(){const o=$('#opt'),u=me()||{},cats=optCats(u),c=cats.find(x=>x[0]===OPTCAT);
+  const corpo=c?`<button class="ghost" data-a="optCat" data-v="" style="margin:0 0 10px">← Definições</button><h2>${c[1]} ${c[2]}</h2>${optCorpo(c[0],u)}`
+    :`<h2>Definições</h2>${cats.map(x=>`<button class="ghost" data-a="optCat" data-v="${x[0]}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 8px"><span style="font-size:22px">${x[1]}</span><span style="flex:1"><b style="display:block">${x[2]}</b><small>${x[3]}</small></span><span>›</span></button>`).join('')}<button class="ghost" data-a="sair" style="width:100%;color:#C23B27">🚪 Sair da conta</button>`;
+  o.innerHTML=`<div class="sheet" style="max-height:85vh;overflow-y:auto">${corpo}<button class="pri" style="margin-top:8px" data-a="fechar">Fechar</button></div>`;
+  if(c&&c[0]==='armazenamento'&&navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{const el=$('#espaco');if(el)el.textContent=((e.usage||0)/1048576).toFixed(1)+' MB'});
+  else if($('#espaco'))$('#espaco').textContent='Este navegador não mostra o espaço usado.'}
+async function limparCache(){try{if(window.caches)for(const k of await caches.keys())await caches.delete(k);toast('Ficheiros temporários limpos.');optDesenhar()}catch(e){toast('Não foi possível limpar.')}}
+function showOpt(){const o=$('#opt');OPTCAT='';optDesenhar();
   o.style.display='flex';o.classList.remove('open');
   requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('open')))}
 function killMap(){if(map){map.remove();map=null}mk={}}
@@ -953,7 +954,9 @@ function act(a,d){
     case'meutel':{const t=dig(val('mt2'));if(t.length!==9)return toast('Põe um telefone com 9 dígitos.');u.tel=t;save();$('#opt').classList.remove('open');toast('Telefone guardado.');return render();}
     case'peek':peekMini=!peekMini;render();if(map)setTimeout(()=>{map.invalidateSize();if(V.name==='rota'||V.name==='track')upd(true)},60);return;
     case'opcoes':return showOpt();
-    case'fechar':{const o=$('#opt');o.classList.remove('open');setTimeout(()=>{if(!o.classList.contains('open'))o.style.display='none'},280);return;}
+    case'optCat':OPTCAT=a&&d.v||'';return optDesenhar();
+    case'limparCache':return limparCache();
+    case'fechar':{const o=$('#opt');o.classList.remove('open');setTimeout(()=>{if(!o.classList.contains('open')){o.style.display='none';o.innerHTML=''}},280);return;}
     case'sair':stopGps();return sair();
     case'go':{if(d.v==='avaliar'||d.v==='avalia')RV={emp:0,moto:0,plat:0};V={name:d.v,id:d.id||V.id};if(d.v==='loja'&&cartEmp!==d.id){cart=[];cartEmp=d.id}return render();}
     case'add':{if(E(cartEmp).aberta===false||!ativa(cartEmp))return toast('Esta loja está indisponível.');const p=D.products.find(x=>x.id===d.id);if(p.stock===0)return toast('Esse produto está esgotado.');const i=cart.find(x=>x.pid===p.id);const qAtual=i?i.q:0;if(p.stock!=null&&qAtual+1>p.stock)return toast('Só há '+p.stock+' em stock.');if(i)i.q++;else cart.push({pid:p.id,nome:p.nome,preco:p.preco,q:1});toast('🛒 '+p.nome+' adicionado ao pedido.');if(V.name==='produto')V={name:'loja',id:cartEmp};return render();}
@@ -1072,7 +1075,7 @@ document.addEventListener('click',()=>{try{AC=AC||new(window.AudioContext||windo
 document.addEventListener('input',e=>{if(e.target.id==='cq'){CF.q=e.target.value;const l=$('#clist');if(l)l.innerHTML=contasLista()}});
 addEventListener('input',e=>{if(e.target.id==='busca'){SEARCH=e.target.value;$('#lista').innerHTML=listaEmp()}});
 document.addEventListener('change',e=>{if(e.target.id==='doc'){DOCF=e.target.files[0]||null;const n=$('#docnm');if(n)n.textContent=DOCF?'📎 '+DOCF.name:'';return}if(e.target.dataset&&e.target.dataset.cp&&e.target.files[0]){anexar(e.target.dataset.cp,e.target.files[0]);return}if(e.target.id==='fp'&&e.target.files[0]){upFoto(e.target.files[0]);return}if(e.target.id==='pf'){const n=$('#pfn');if(n)n.textContent=e.target.files[0]?'📎 '+e.target.files[0].name:''}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;load();act(b.dataset.a,b.dataset)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const fechaOpt=b.closest('#opt')&&['go','legal','sair','instalar'].includes(b.dataset.a);load();act(b.dataset.a,b.dataset);if(fechaOpt){const o=$('#opt');o.classList.remove('open');o.style.display='none';o.innerHTML=''}});
 
 /* ---------- Atualização automática (como se fosse tempo real) ---------- */
 function refresh(){
