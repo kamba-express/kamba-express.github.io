@@ -14,10 +14,20 @@ function etaTxt(o){if(o.estado==='chegou')return 'O motoboy chegou ao local.';if
   return m?`Chega em cerca de ${m} min.`:'A calcular o tempo de chegada…'}
 const chatHtml=(o,role)=>(o.chat||[]).map(m=>`<div style="text-align:${m.de===role?'right':'left'};margin:4px 0"><span style="display:inline-block;padding:7px 11px;border-radius:12px;background:${m.de===role?'var(--sun)':'#E7ECE6'}">${esc(m.txt)}</span></div>`).join('')||'<p class="hint">Sem mensagens. Escreve a primeira.</p>';
 const chatBox=(o,role)=>`<div class="card"><b>Conversa</b><div id="msgs" style="max-height:46vh;overflow:auto;padding-right:4px">${chatHtml(o,role)}</div><div class="row" style="margin-top:8px"><input id="cm" placeholder="Escreve uma mensagem" style="margin:0"><button class="pri sm" data-a="enviar">Enviar</button></div></div>`;
-const toS=r=>({id:r.id,user_id:r.user_id,de:r.de,txt:r.txt,t:Date.parse(r.created_at)});
+const toS=r=>({id:r.id,user_id:r.user_id,de:r.de,txt:r.txt,ia:!!r.ia,t:Date.parse(r.created_at)});
 const suporteMsgs=uid=>(D.suporte||[]).filter(m=>m.user_id===uid).slice().sort((a,b)=>a.t-b.t);
-const suporteHtml=(uid,meId)=>{const ms=suporteMsgs(uid);return ms.length?ms.map(m=>`<div style="text-align:${m.de===meId?'right':'left'};margin:4px 0"><span style="display:inline-block;padding:7px 11px;border-radius:12px;background:${m.de===meId?'var(--sun)':'#E7ECE6'}">${esc(m.txt)}</span></div>`).join(''):'<p class="hint">Ainda sem mensagens. Escreve a primeira.</p>'};
-const suporteBox=uid=>`<div class="card"><b>Conversa com o suporte</b><small>Escreve diretamente à equipa Kamba Express sobre qualquer assunto.</small><div id="supmsgs" data-uid="${uid}" style="max-height:40vh;overflow:auto;padding-right:4px;margin-top:8px">${suporteHtml(uid,SESS)}</div><div class="row" style="margin-top:8px"><input id="supin" placeholder="Escreve a tua mensagem" style="margin:0"><button class="pri sm" data-a="enviarSup" data-id="${uid}">Enviar</button></div></div>`;
+const suporteHtml=(uid,meId)=>{const ms=suporteMsgs(uid);return ms.length?ms.map(m=>{const meu=!m.ia&&m.de===meId;return `<div style="text-align:${meu?'right':'left'};margin:4px 0"><span style="display:inline-block;padding:7px 11px;border-radius:12px;white-space:pre-wrap;background:${meu?'var(--sun)':'#E7ECE6'};color:#14211c">${m.ia?'<b>🤖 Kamba AI</b><br>':''}${esc(m.txt)}</span></div>`}).join(''):'<p class="hint">Ainda sem mensagens.</p>'};
+let SUPMODO='',IAOCUPADA=false;
+const suporteBox=uid=>{const meu=uid===SESS&&(me()||{}).role!=='admin';
+  const escolha=meu?`<div class="row" style="gap:8px;margin-top:8px"><button class="${SUPMODO==='ia'?'pri':'ghost'} sm" data-a="supModo" data-v="ia" style="margin:0">🤖 Kamba AI</button><button class="${SUPMODO==='humano'?'pri':'ghost'} sm" data-a="supModo" data-v="humano" style="margin:0">🧑 Atendimento humano</button></div>${SUPMODO==='ia'?'<small>As tuas perguntas são enviadas ao Google Gemini. Não escrevas senhas nem dados de pagamento.</small>':''}`:'';
+  return `<div class="card" id="supbox" data-uid="${uid}"><b>Conversa com o suporte</b><small>${meu?'Escolhe com quem queres falar.':'Conversa com este utilizador.'}</small>${escolha}<div id="supmsgs" data-uid="${uid}" style="max-height:40vh;overflow:auto;padding-right:4px;margin-top:8px">${suporteHtml(uid,SESS)}</div>${meu&&!SUPMODO?'':`<div class="row" style="margin-top:8px"><input id="supin" maxlength="1000" placeholder="${meu&&SUPMODO==='ia'?'Pergunta à Kamba AI':'Escreve a tua mensagem'}" style="margin:0"><button class="pri sm" data-a="${meu&&SUPMODO==='ia'?'perguntarIA':'enviarSup'}" data-id="${uid}">Enviar</button></div>`}</div>`};
+async function perguntarIA(){const si=$('#supin'),t=(si&&si.value||'').trim(),uid=SESS;if(!t||IAOCUPADA)return;IAOCUPADA=true;toast('Kamba AI a escrever…');
+  try{const x=await sb.functions.invoke('kamba-ai',{body:{pergunta:t}});
+    if(x.error){let m='';try{m=(await x.error.context.json()).error}catch(e){}return toast(m||'Kamba AI indisponível. Usa o atendimento humano.')}
+    const n=Date.now();(D.suporte=D.suporte||[]).push({id:'tmp'+n,user_id:uid,de:uid,txt:t,ia:false,t:n},{id:'tmp'+n+'ia',user_id:uid,de:uid,txt:x.data.resposta,ia:true,t:n+1});
+    const i2=$('#supin');if(i2&&i2.value.trim()===t)i2.value='';
+    const m=$('#supmsgs');if(m&&m.dataset.uid===uid){m.innerHTML=suporteHtml(uid,uid);m.scrollTop=m.scrollHeight}
+  }catch(e){toast('Sem ligação. Tenta de novo.')}finally{IAOCUPADA=false}}
 let D,V={name:'home'},cart=[],cartEmp=null,map=null,mk={},pick=null,watchId=null,simId=null,reg=false,sig='';
 const SB_URL='https://autmhnjruzqguadrafez.supabase.co',SB_KEY='sb_publishable_IOjU8XmpjTrDVaH93Ie1HA_E9eWgEuC';
 const sb=supabase.createClient(SB_URL,SB_KEY);
@@ -954,6 +964,8 @@ function act(a,d){
     case'meutel':{const t=dig(val('mt2'));if(t.length!==9)return toast('Põe um telefone com 9 dígitos.');u.tel=t;save();$('#opt').classList.remove('open');toast('Telefone guardado.');return render();}
     case'peek':peekMini=!peekMini;render();if(map)setTimeout(()=>{map.invalidateSize();if(V.name==='rota'||V.name==='track')upd(true)},60);return;
     case'opcoes':return showOpt();
+    case'supModo':{SUPMODO=d.v;const b=$('#supbox');if(b)b.outerHTML=suporteBox(b.dataset.uid);return;}
+    case'perguntarIA':return perguntarIA();
     case'optCat':OPTCAT=a&&d.v||'';return optDesenhar();
     case'limparCache':return limparCache();
     case'fechar':{const o=$('#opt');o.classList.remove('open');setTimeout(()=>{if(!o.classList.contains('open')){o.style.display='none';o.innerHTML=''}},280);return;}
