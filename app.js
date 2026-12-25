@@ -16,18 +16,20 @@ const chatHtml=(o,role)=>(o.chat||[]).map(m=>`<div style="text-align:${m.de===ro
 const chatBox=(o,role)=>`<div class="card"><b>Conversa</b><div id="msgs" style="max-height:46vh;overflow:auto;padding-right:4px">${chatHtml(o,role)}</div><div class="row" style="margin-top:8px"><input id="cm" placeholder="Escreve uma mensagem" style="margin:0"><button class="pri sm" data-a="enviar">Enviar</button></div></div>`;
 const toS=r=>({id:r.id,user_id:r.user_id,de:r.de,txt:r.txt,ia:!!r.ia,t:Date.parse(r.created_at)});
 const suporteMsgs=uid=>(D.suporte||[]).filter(m=>m.user_id===uid).slice().sort((a,b)=>a.t-b.t);
-const suporteHtml=(uid,meId)=>{const ms=suporteMsgs(uid);return ms.length?ms.map(m=>{const meu=!m.ia&&m.de===meId;return `<div style="text-align:${meu?'right':'left'};margin:4px 0"><span style="display:inline-block;padding:7px 11px;border-radius:12px;white-space:pre-wrap;background:${meu?'var(--sun)':'#E7ECE6'};color:#14211c">${m.ia?'<b>🤖 Kamba AI</b><br>':''}${esc(m.txt)}</span></div>`}).join(''):'<p class="hint">Ainda sem mensagens.</p>'};
-let SUPMODO='',IAOCUPADA=false;
+const PONTOS='<div style="text-align:left;margin:4px 0"><span class="kdots" aria-label="A Kamba AI está a escrever"><i></i><i></i><i></i></span></div>';
+const suporteHtml=(uid,meId)=>{const ms=suporteMsgs(uid);if(IAOCUPADA&&uid===SESS&&meId===uid)ms.push({de:uid,txt:IAPERG},{fim:1});return ms.length?ms.map(m=>{if(m.fim)return PONTOS;const meu=!m.ia&&m.de===meId;return `<div style="text-align:${meu?'right':'left'};margin:4px 0"><span style="display:inline-block;padding:7px 11px;border-radius:12px;white-space:pre-wrap;background:${meu?'var(--sun)':'#E7ECE6'};color:#14211c">${m.ia?'<b>🤖 Kamba AI</b><br>':''}${esc(m.txt)}</span></div>`}).join(''):'<p class="hint">Ainda sem mensagens.</p>'};
+var SUPMODO='',IAOCUPADA=false,IAPERG='';
 const suporteBox=uid=>{const meu=uid===SESS&&(me()||{}).role!=='admin';
   const escolha=meu?`<div class="row" style="gap:8px;margin-top:8px"><button class="${SUPMODO==='ia'?'pri':'ghost'} sm" data-a="supModo" data-v="ia" style="margin:0">🤖 Kamba AI</button><button class="${SUPMODO==='humano'?'pri':'ghost'} sm" data-a="supModo" data-v="humano" style="margin:0">🧑 Atendimento humano</button></div>${SUPMODO==='ia'?'<small>As tuas perguntas são enviadas ao Google Gemini. Não escrevas senhas nem dados de pagamento.</small>':''}`:'';
   return `<div class="card" id="supbox" data-uid="${uid}"><b>Conversa com o suporte</b><small>${meu?'Escolhe com quem queres falar.':'Conversa com este utilizador.'}</small>${escolha}<div id="supmsgs" data-uid="${uid}" style="max-height:40vh;overflow:auto;padding-right:4px;margin-top:8px">${suporteHtml(uid,SESS)}</div>${meu&&!SUPMODO?'':`<div class="row" style="margin-top:8px"><input id="supin" maxlength="1000" placeholder="${meu&&SUPMODO==='ia'?'Pergunta à Kamba AI':'Escreve a tua mensagem'}" style="margin:0"><button class="pri sm" data-a="${meu&&SUPMODO==='ia'?'perguntarIA':'enviarSup'}" data-id="${uid}">Enviar</button></div>`}</div>`};
-async function perguntarIA(){const si=$('#supin'),t=(si&&si.value||'').trim(),uid=SESS;if(!t||IAOCUPADA)return;IAOCUPADA=true;toast('Kamba AI a escrever…');
+function pintarIA(){for(const id of['#supmsgs','#fabmsgs']){const m=$(id);if(m&&SESS&&(id==='#fabmsgs'||m.dataset.uid===SESS)){m.innerHTML=suporteHtml(SESS,SESS);m.scrollTop=m.scrollHeight}}}
+async function enviarIA(t){const uid=SESS;IAOCUPADA=true;IAPERG=t;pintarIA();
   try{const x=await sb.functions.invoke('kamba-ai',{body:{pergunta:t}});
-    if(x.error){let m='';try{m=(await x.error.context.json()).error}catch(e){}return toast(m||'Kamba AI indisponível. Usa o atendimento humano.')}
-    const n=Date.now();(D.suporte=D.suporte||[]).push({id:'tmp'+n,user_id:uid,de:uid,txt:t,ia:false,t:n},{id:'tmp'+n+'ia',user_id:uid,de:uid,txt:x.data.resposta,ia:true,t:n+1});
-    const i2=$('#supin');if(i2&&i2.value.trim()===t)i2.value='';
-    const m=$('#supmsgs');if(m&&m.dataset.uid===uid){m.innerHTML=suporteHtml(uid,uid);m.scrollTop=m.scrollHeight}
-  }catch(e){toast('Sem ligação. Tenta de novo.')}finally{IAOCUPADA=false}}
+    if(x.error){let m='';try{m=(await x.error.context.json()).error}catch(e){}toast(m||'Kamba AI indisponível. Usa o atendimento humano.');return false}
+    const n=Date.now();(D.suporte=D.suporte||[]).push({id:'tmp'+n,user_id:uid,de:uid,txt:t,ia:false,t:n},{id:'tmp'+n+'ia',user_id:uid,de:uid,txt:x.data.resposta,ia:true,t:n+1});return true
+  }catch(e){toast('Sem ligação. Tenta de novo.');return false}finally{IAOCUPADA=false;IAPERG='';pintarIA()}}
+async function perguntarIA(campo){const id=campo||'#supin',si=$(id),t=(si&&si.value||'').trim();if(!t||IAOCUPADA||!SESS)return;si.value='';
+  if(!await enviarIA(t)){const i2=$(id);if(i2&&!i2.value)i2.value=t}}
 let D,V={name:'home'},cart=[],cartEmp=null,map=null,mk={},pick=null,watchId=null,simId=null,reg=false,sig='';
 const SB_URL='https://autmhnjruzqguadrafez.supabase.co',SB_KEY='sb_publishable_IOjU8XmpjTrDVaH93Ie1HA_E9eWgEuC';
 const sb=supabase.createClient(SB_URL,SB_KEY);
@@ -1108,3 +1110,37 @@ sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOV=true;render()}
   const u=me(),l=LINK();if(u&&u.role==='cliente'&&l&&E(l).role==='empresa'){cart=[];cartEmp=l;V={name:'loja',id:l}}
   if(u){PEND={};try{sessionStorage.removeItem('kx_pend')}catch(e){}syncPush()}
   render();sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},p=>{if(p.table==='tracking'){const r=p.new||{};if(r.order_id&&r.lat!=null){D.track[r.order_id]={lat:r.lat,lng:r.lng,t:Date.now()};if(!busy)refresh()}}else pull()}).subscribe()})();
+
+/* ---------- Botão flutuante da Kamba AI ---------- */
+(function(){
+  const css=document.createElement('style');
+  css.textContent=`.kdots{display:inline-flex;gap:4px;padding:12px 13px;border-radius:12px;background:#E7ECE6}.kdots i{width:7px;height:7px;border-radius:50%;background:#55665e;animation:kd 1.2s infinite}.kdots i:nth-child(2){animation-delay:.2s}.kdots i:nth-child(3){animation-delay:.4s}@keyframes kd{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+#kfab{position:fixed;z-index:900;width:56px;height:56px;border-radius:50%;border:2px solid #fff;padding:0;margin:0;font-size:27px;line-height:1;background:linear-gradient(135deg,#FFD02E,#FF9F1C);box-shadow:0 6px 18px rgba(0,0,0,.3);touch-action:none;user-select:none;cursor:grab;display:none}
+#kbox{position:fixed;z-index:901;right:12px;top:72px;width:min(330px,calc(100vw - 24px));height:min(430px,60vh);background:#fff;color:#14211c;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.35);display:none;flex-direction:column;overflow:hidden}
+#kbox header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#14211c;color:#fff}#kbox header button{background:none;border:0;color:#fff;font-size:20px;width:auto;margin:0;padding:4px 6px}
+#fabmsgs{flex:1;overflow:auto;padding:10px}#kbox footer{display:flex;gap:8px;padding:10px;border-top:1px solid #e3e8e2}#kin{flex:1;min-width:0;margin:0;background:#fff;color:#14211c}#kenv{width:auto;margin:0;border:0;border-radius:12px;padding:0 14px;background:#14211c;color:#fff;font-weight:700}`;
+  document.head.appendChild(css);
+  const fab=document.createElement('button');fab.id='kfab';fab.type='button';fab.textContent='🤖';fab.setAttribute('aria-label','Falar com a Kamba AI');
+  const box=document.createElement('div');box.id='kbox';
+  box.innerHTML='<header><b>🤖 Kamba AI</b><button type="button" id="kx" aria-label="Fechar">✕</button></header><div id="fabmsgs"></div><small style="padding:0 12px;color:#66756d">Respostas do Google Gemini. Não escrevas senhas.</small><footer><input id="kin" maxlength="1000" placeholder="Tens alguma dúvida?"><button type="button" id="kenv">Enviar</button></footer>';
+  document.body.append(fab,box);
+  let pos=null,ini=null,moveu=false,aberto=false,dono='',visto='';
+  try{pos=JSON.parse(localStorage.getItem('kfabPos'))}catch(e){}
+  const lim=(v,max)=>Math.min(Math.max(v,6),max-62);
+  function por(){const p=pos||{x:innerWidth-70,y:innerHeight-160};fab.style.left=lim(p.x,innerWidth)+'px';fab.style.top=lim(p.y,innerHeight)+'px'}
+  fab.addEventListener('pointerdown',e=>{const r=fab.getBoundingClientRect();ini={x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top};moveu=false;fab.setPointerCapture(e.pointerId)});
+  fab.addEventListener('pointermove',e=>{if(!ini)return;if(!moveu&&Math.hypot(e.clientX-ini.x,e.clientY-ini.y)<8)return;moveu=true;pos={x:e.clientX-ini.dx,y:e.clientY-ini.dy};por()});
+  fab.addEventListener('pointerup',()=>{ini=null;if(moveu)try{localStorage.setItem('kfabPos',JSON.stringify(pos))}catch(e){}});
+  fab.addEventListener('pointercancel',()=>{ini=null});
+  fab.addEventListener('click',()=>{if(moveu){moveu=false;return}aberto=!aberto;visto='';sinc()});
+  box.querySelector('#kx').onclick=()=>{aberto=false;sinc()};
+  box.querySelector('#kenv').onclick=()=>perguntarIA('#kin');
+  box.querySelector('#kin').addEventListener('keydown',e=>{if(e.key==='Enter')perguntarIA('#kin')});
+  function sinc(){
+    const u=SESS?me():null,o=$('#opt'),ver=!!u&&u.role!=='admin'&&!u.bloqueado&&V.name==='home'&&!(o&&o.classList.contains('open'));
+    if(dono!==(SESS||'')){dono=SESS||'';aberto=false;visto='';box.querySelector('#kin').value='';box.querySelector('#fabmsgs').innerHTML=''}
+    fab.style.display=ver?'block':'none';box.style.display=ver&&aberto?'flex':'none';
+    if(ver&&aberto){const n=suporteMsgs(SESS).length+':'+IAOCUPADA;if(n!==visto){visto=n;pintarIA();if(!suporteMsgs(SESS).length&&!IAOCUPADA)box.querySelector('#fabmsgs').innerHTML='<p style="color:#66756d">Olá! Escreve a tua dúvida e eu ajudo.</p>'}}
+  }
+  addEventListener('resize',por);por();setInterval(sinc,500);
+})();
