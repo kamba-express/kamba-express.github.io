@@ -1258,3 +1258,56 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-dq]'
   const r=k==='7'||k==='30'?await sb.from('destaques').insert({emp_id:SESS,dias:+k}):await sb.rpc('admin_destaque',{p_id:b.dataset.id,p_ok:k==='ok'});
   b.disabled=false;if(r.error)return toast('Erro: '+r.error.message);toast('Guardado.');carregarDestaques()});
 setInterval(carregarDestaques,60000);
+
+/* ---------- Termos e privacidade: atualização de dezembro de 2026 ---------- */
+function termosNovos(){
+  const a=$('#app');if(V.name!=='termos'||!a||$('#tn'))return;
+  const s=(t,x)=>`<p><b>${t}</b><br>${x}</p>`;
+  const d=document.createElement('div');d.id='tn';d.className='card';
+  d.innerHTML='<h2>Atualização de 26/12/2026</h2><p class="hint">Se algum texto mais abaixo ou acima for diferente, vale esta atualização.</p>'
+  +s('Planos','Starter grátis (20 produtos, 1 motoboy). Planos mensais: Pro 7 500 Kz, Business 15 000 Kz e Enterprise desde 35 000 Kz. Teste de 14 dias com os limites do Pro.')
+  +s('Destaques','7 dias por 2 000 Kz e 30 dias por 6 000 Kz. O destaque começa depois de confirmarmos o pagamento e não garante vendas.')
+  +s('Comissão','Atualmente não cobramos comissão sobre as vendas. Se isso mudar, as empresas serão avisadas com pelo menos 30 dias de antecedência e poderão deixar a plataforma sem penalização.')
+  +s('Kamba AI','As perguntas e um resumo dos últimos pedidos (estado, valor e data) e do plano são enviados ao Google Gemini para gerar a resposta. A IA pode errar; para pagamentos, contas e reclamações usa o atendimento humano.')
+  +s('Localização do motoboy','Enquanto está disponível e com o site aberto, a posição é partilhada para sugerir entregas. Ao ficar indisponível, é apagada.');
+  const alvo=a.querySelector('main')||a,h=alvo.querySelector('h2');h?h.before(d):alvo.appendChild(d)}
+const render4=render;render=function(){const r=render4.apply(this,arguments);termosNovos();return r};
+
+/* ---------- Importar catálogo (CSV) ---------- */
+function lerCatalogo(txt){const ok=[],mas=[];
+  txt.replace(/^\uFEFF/,'').split(/\r?\n/).forEach((l,i)=>{if(!l.trim())return;const sep=l.includes(';')?';':l.includes('\t')?'\t':',';
+    const [nome='',preco='',stock='',categoria='']=l.split(sep).map(x=>x.trim().replace(/^"|"$/g,''));
+    if(i===0&&/^nome$/i.test(nome))return;const p=preco.replace(/\s|kz/gi,'');
+    if(!nome||!/^\d+$/.test(p)||!+p||(stock&&!/^\d+$/.test(stock)))return mas.push(i+1);
+    ok.push({nome:nome.slice(0,80),preco:+p,stock:stock?+stock:null,categoria:categoria||null})});
+  return{ok,mas}}
+function verImportar(){const u=SESS&&me(),a=$('#app');if(!u||u.role!=='empresa'||V.name!=='produtos'||!a||$('#imp'))return;
+  const d=document.createElement('div');d.id='imp';d.className='card';
+  d.innerHTML='<b>Importar vários produtos</b><small style="display:block">No Excel ou Google Sheets: colunas <b>nome; preço; stock; categoria</b>, um produto por linha. Guarda como CSV. Stock e categoria são opcionais.</small><input id="impf" type="file" accept=".csv,.txt,text/csv,text/plain" style="margin-top:8px">';
+  const alvo=a.querySelector('main')||a,nav=alvo.querySelector(':scope>nav');nav?alvo.insertBefore(d,nav):alvo.appendChild(d)}
+const render5=render;render=function(){const r=render5.apply(this,arguments);verImportar();return r};
+document.addEventListener('change',async e=>{if(e.target.id!=='impf')return;const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>200000)return toast('Ficheiro demasiado grande.');const {ok,mas}=lerCatalogo(await f.text());
+  const tem=new Set(D.products.filter(p=>p.empId===SESS).map(p=>p.nome.toLowerCase())),novos=ok.filter(p=>!tem.has(p.nome.toLowerCase())&&tem.add(p.nome.toLowerCase()));
+  if(!novos.length)return toast('Não há produtos novos válidos neste ficheiro.');
+  if(!confirm(`Importar ${novos.length} produto(s)?`+(ok.length-novos.length?`\n${ok.length-novos.length} repetido(s) ignorado(s).`:'')+(mas.length?`\nLinhas com erro: ${mas.slice(0,8).join(', ')}`:'')))return;
+  const r=await sb.from('products').insert(novos.map(p=>({...p,id:uid(),emp_id:SESS})));
+  if(r.error)return toast('Nada foi importado: '+r.error.message);toast(novos.length+' produto(s) importado(s).');await pull();render()});
+
+/* ---------- Relatório da empresa ---------- */
+let RELDIAS=30;
+const relPedidos=()=>D.orders.filter(o=>o.empId===SESS&&o.criado>=Date.now()-RELDIAS*864e5);
+function relCSV(){const cel=v=>{let t=String(v??'');if(/^[=+\-@]/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'};
+  const l=[['Data','Referência','Cliente','Produtos','Estado','Taxa de entrega','Total']].concat(relPedidos().map(o=>[new Date(o.criado).toLocaleDateString('pt-PT'),o.ref||'',nomeDe(o.cliId)||'Cliente',(o.items||[]).map(i=>i.q+'x '+i.nome).join(', '),o.estado,o.taxa||0,o.total||0]));
+  return'\uFEFF'+l.map(r=>r.map(cel).join(';')).join('\r\n')}
+function verRelatorio(){const u=SESS&&me(),a=$('#app');if(!u||u.role!=='empresa'||V.name!=='resumoEmp'||!a||$('#rel'))return;
+  const ent=relPedidos().filter(o=>o.estado==='entregue'),tot=ent.reduce((t,o)=>t+(o.total||0)-(o.taxa||0),0),top={};
+  ent.forEach(o=>(o.items||[]).forEach(i=>top[i.nome]=(top[i.nome]||0)+i.q));
+  const d=document.createElement('div');d.id='rel';
+  d.innerHTML=`<h2>Relatório</h2><div class="card"><div class="row" style="gap:8px">${[7,30,90].map(n=>`<button class="${RELDIAS===n?'pri':'ghost'} sm" data-rel="${n}" style="margin:0">${n} dias</button>`).join('')}</div><p><b>${kz(tot)}</b> em vendas concluídas (sem entrega)<br>${ent.length} entregue(s) · média ${kz(ent.length?Math.round(tot/ent.length):0)}</p>${Object.entries(top).sort((x,y)=>y[1]-x[1]).slice(0,5).map(([n,q])=>`<small style="display:block">${q} × ${esc(n)}</small>`).join('')}<button class="ghost" data-rel="csv">Descarregar para Excel (CSV)</button></div>`;
+  const alvo=a.querySelector('main')||a,nav=alvo.querySelector(':scope>nav');nav?alvo.insertBefore(d,nav):alvo.appendChild(d)}
+const render6=render;render=function(){const r=render6.apply(this,arguments);verRelatorio();return r};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rel]');if(!b)return;
+  if(b.dataset.rel!=='csv'){RELDIAS=+b.dataset.rel;return render()}
+  if(!relPedidos().length)return toast('Não há pedidos neste período.');
+  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([relCSV()],{type:'text/csv;charset=utf-8'}));l.download=`kamba-relatorio-${RELDIAS}dias.csv`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),5000)});
