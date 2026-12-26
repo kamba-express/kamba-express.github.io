@@ -1311,3 +1311,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rel]');if(
   if(b.dataset.rel!=='csv'){RELDIAS=+b.dataset.rel;return render()}
   if(!relPedidos().length)return toast('Não há pedidos neste período.');
   const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([relCSV()],{type:'text/csv;charset=utf-8'}));l.download=`kamba-relatorio-${RELDIAS}dias.csv`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),5000)});
+
+/* ---------- Motoboy a deslizar no mapa ---------- */
+function deslizar(m){
+  if(m._desliza)return;m._desliza=true;const por=m.setLatLng.bind(m);let quadro=0,antes=Date.now();
+  m.setLatLng=ll=>{const a=m.getLatLng(),b=L.latLng(ll),agora=Date.now(),dur=Math.min(Math.max(agora-antes,800),6000);antes=agora;
+    cancelAnimationFrame(quadro);
+    if(Math.abs(b.lat-a.lat)+Math.abs(b.lng-a.lng)>0.02){por(b);return m} // salto muito grande: vai direto
+    const ini=performance.now(),passo=t=>{const f=Math.min(Math.max((t-ini)/dur,0),1);por([a.lat+(b.lat-a.lat)*f,a.lng+(b.lng-a.lng)*f]);if(f<1)quadro=requestAnimationFrame(passo)};
+    quadro=requestAnimationFrame(passo);return m}}
+const upd0=upd;upd=function(fit){const r=upd0.apply(this,arguments);if(mk.m)deslizar(mk.m);return r};
+// quem acompanha pede a posição a cada 3 s (não depende só do tempo real)
+let aLer=false;
+setInterval(async()=>{const u=SESS&&me();if(aLer||!u||u.role==='motoboy'||V.name!=='rota'||document.hidden||!map)return;aLer=true;const id=V.id;
+  try{const r=await sb.from('tracking').select('lat,lng').eq('order_id',id).maybeSingle(),p=r.data,t=D.track[id];
+    if(p&&p.lat!=null&&V.name==='rota'&&V.id===id&&(!t||t.lat!==p.lat||t.lng!==p.lng)){D.track[id]={lat:p.lat,lng:p.lng,t:Date.now()};
+      if(SNAP.track)SNAP.track[id]=JSON.stringify({order_id:id,lat:p.lat,lng:p.lng});upd()}
+  }catch(e){}finally{aLer=false}},3000);
