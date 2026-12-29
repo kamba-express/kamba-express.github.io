@@ -98,7 +98,7 @@ header .av{padding:0;background:none}header .av .avt{width:38px;height:38px;bord
 .avbig{position:relative;display:inline-block}.avbig .avt{width:96px;height:96px;font-size:36px}
 .cam{position:absolute;right:-4px;bottom:-2px;background:#fff;border-radius:50%;padding:5px 7px;box-shadow:0 2px 8px #0004}
 .pf{text-align:center;background:linear-gradient(160deg,#FFF3CC,#fff)}.lh{display:flex;align-items:center;gap:10px}
-.leaflet-container{background:#0b1220}
+.leaflet-container{background:#E6EDE4}[data-theme=dark] .leaflet-container{background:#0b1220}.maploading{position:absolute;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:#E6EDE4cc;color:#3b4a43;font-weight:600;font-size:15px;pointer-events:none}[data-theme=dark] .maploading{background:#0b1220cc;color:#cfd8d3}
 .lbl{background:#0F1512;color:#fff;border:0;font-weight:700;border-radius:99px;padding:3px 9px}.lbl:before{display:none}
 .mapmode>.map{position:fixed;top:60px;left:0;right:0;bottom:66px;height:auto;min-height:0;border-radius:0;margin:0;z-index:1;animation:none}
 .mapmode main{position:fixed;left:0;right:0;bottom:66px;z-index:3;max-width:none;max-height:52vh;overflow:auto;background:#fff;border-radius:26px 26px 0 0;padding:14px 16px 10px;box-shadow:0 -10px 40px #0005;animation:up .4s both;transition:max-height .3s}
@@ -305,3 +305,31 @@ body::before{background:radial-gradient(circle at 12% 18%,#FFD02E1f,transparent 
 .rline{border-top:1px dashed var(--line);margin:10px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #opt{position:fixed;inset:0;background:transparent;display:none;z-index:50;transition:background .28s}#opt.open{background:#0007}.tag.chegou,.tag.recolhido{background:#CFE0FF}.tag.falhou{background:#F6D3CC}.sheet{position:fixed;top:0;bottom:0;left:0;background:#fff;width:84%;max-width:320px;border-radius:0 22px 22px 0;padding:22px 18px;overflow-y:auto;transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:8px 0 40px #0004}#opt.open .sheet{transform:translateX(0)}.secmini{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:16px 0 6px}.secmini:first-of-type{margin-top:0}
+
+
+/* ---------- KAMBA EXPRESS · MAPBOX ---------- */
+
+.mapboxgl-map {
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+  background: #0b1220;
+}
+
+.mapboxgl-canvas {
+  outline: none;
+}
+
+.mapboxgl-ctrl-group {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.mapboxgl-ctrl-group button {
+  min-width: 30px;
+  min-height: 30px;
+}
+
+.mapboxgl-ctrl-attrib {
+  font-size: 10px !important;
+}
