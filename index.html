@@ -9,16 +9,20 @@
 <meta name="description" content="Peça às lojas da sua cidade e acompanhe o motoboy em tempo real no mapa. Kamba Express: entregas rápidas, com pagamento fácil.">
 <meta property="og:type" content="website"><meta property="og:title" content="Kamba Express — Entregas no ponto exato"><meta property="og:description" content="Peça às lojas da sua cidade e acompanhe o motoboy em tempo real no mapa."><meta property="og:image" content="icon-512.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<link rel="stylesheet" href="styles.css?v=20261219">
+<link rel="stylesheet" href="styles.css?v=20261228">
 
 </head>
 <body>
 <a class="skip" href="#main">Saltar para o conteúdo</a>
 <noscript><p style="font:16px sans-serif;padding:24px;text-align:center">O Kamba Express precisa de JavaScript ativo para funcionar.</p></noscript>
-<div id="app"></div><div id="opt"></div><div id="toast"></div>
+<div id="app"><div class="boot" style="font:16px system-ui,sans-serif;text-align:center;padding:90px 24px;color:#0F1512"><div style="width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:#FFC21A;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800">K</div><b style="font-size:20px">Kamba Express</b><p style="color:#69756F;margin:6px 0 0">A carregar…</p></div></div><div id="opt"></div><div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=20261219"></script>
+<script>
+window.addEventListener('error',function(){var b=document.querySelector('.boot');if(b&&!b.dataset.e){b.dataset.e=1;b.insertAdjacentHTML('beforeend','<p style="margin-top:14px">Ocorreu um erro ao iniciar. <a href="">Recarregar a página</a></p>')}});
+setTimeout(function(){var b=document.querySelector('.boot');if(b&&!b.dataset.e){b.dataset.e=1;b.insertAdjacentHTML('beforeend','<p style="margin-top:14px;color:#69756F">Está a demorar mais do que o normal. Verifica a internet ou <a href="">recarrega a página</a>.</p>')}},12000);
+</script>
+<script src="app.js?v=20261228"></script>
 </body>
 </html>

@@ -812,17 +812,19 @@ function render(){
 }
 
 /* ---------- Mapa ---------- */
-const MAPA_URL='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const MAPA_ATR='© OpenStreetMap colaboradores';
-const MAPA_RESERVA='https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-const MAPA_RESERVA_ATR='Esri, HERE, Garmin, FAO, NOAA, USGS';
-let usaReserva=localStorage.getItem('mapaReserva3')==='1';
+const MAPBOX_TOKEN = 'pk.eyJ1Ijoia2FtYmEtZXhwcmVzcyIsImEiOiJjbXk1MGp6dWUwdzJzMnpvMW1naG94YTZnIn0.ObX-vW7taB4oCUGPJMp80g';
+const MAPA_FONTES=[
+  {url:'https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}?access_token='+MAPBOX_TOKEN,atr:'© Mapbox © OpenStreetMap',opts:{maxZoom:19}},
+  {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',atr:'© OpenStreetMap colaboradores',opts:{maxZoom:19,subdomains:'abcd'}},
+  {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',atr:'Esri, HERE, Garmin, FAO, NOAA, USGS',opts:{maxZoom:19}}];
+let mapaFonte=0;try{mapaFonte=Math.min(MAPA_FONTES.length-1,Math.max(0,parseInt(localStorage.getItem('mapaFonte')||'0',10)||0))}catch(e){}
 let tileWarn=false,tileWarn2=false;
-function mkMap(c,z){map=L.map('map').setView(c,z);
-  const u=usaReserva?MAPA_RESERVA:MAPA_URL,a=usaReserva?MAPA_RESERVA_ATR:MAPA_ATR;
-  const t=L.tileLayer(u,{attribution:a,maxZoom:19,subdomains:'abcd'}).addTo(map);let erros=0;
-  t.on('tileerror',()=>{erros++;if(erros>=5&&!usaReserva){usaReserva=true;localStorage.setItem('mapaReserva3','1');t.setUrl(MAPA_RESERVA);t.options.attribution=MAPA_RESERVA_ATR}
-    else if(!tileWarn){tileWarn=true;toast('O mapa está a demorar a carregar. Vê a tua internet.')}})}
+/* Mapa: tiles da Mapbox (leves, sem carregar a biblioteca pesada). Se falhar, passa sozinho para OpenStreetMap e depois Esri. */
+function mkMap(c,z){map=L.map('map').setView(c,z);let erros=0,t=null;
+  const poe=()=>{const f=MAPA_FONTES[mapaFonte];if(t)map.removeLayer(t);erros=0;t=L.tileLayer(f.url,Object.assign({attribution:f.atr},f.opts)).addTo(map);
+    t.on('tileerror',()=>{erros++;if(erros>=5&&mapaFonte<MAPA_FONTES.length-1){mapaFonte++;try{localStorage.setItem('mapaFonte',String(mapaFonte))}catch(e){}poe()}
+      else if(erros===5&&!tileWarn){tileWarn=true;toast('O mapa está a demorar a carregar. Vê a tua internet.')}})};
+  poe()}
 let OPTCAT='';
 function optCats(u){const c=[['dados','👤','Perfil','Nome, telefone e dados da conta'],['seg','🔑','Segurança','Alterar a senha'],['notif','🔔','Notificações','Avisos e som'],['aparencia','🎨','Aparência e mapa','Modo escuro e mapa'],['armazenamento','💾','Armazenamento','Espaço usado e limpeza'],['privacidade','🛡️','Privacidade e dados','Descarregar ou eliminar'],['convites','🎁','Convidar amigos','Código e pontos']];
   if(u.role!=='admin')c.push(['suporte','💬','Ajuda e suporte','Falar com a equipa']);else c.push(['suporte','💬','Contactos e termos','Contactos da Kamba']);return c}
@@ -1043,7 +1045,7 @@ function act(a,d){
     case'admCancelPed':{const m=prompt('Motivo do cancelamento:','Cancelado pela administração');if(m===null)return;if(!confirm('Cancelar este pedido?'))return;sb.rpc('admin_cancelar_pedido',{p_id:d.id,p_motivo:m}).then(r=>{if(r.error)return toast('Erro: '+r.error.message);toast('Pedido cancelado.');pull().then(()=>render())});return;}
     case'admConf':case'admRec':{const novo=a==='admConf'?'pago':'cancelado';
       sb.rpc('admin_confirmar_pagamento',{p_id:d.id,p_estado:novo}).then(x=>{if(x.error)return toast('Erro: '+x.error.message);const p=(D.pags||[]).find(q=>q.id===d.id);if(p)p.estado=novo;toast(novo==='pago'?'Pagamento confirmado ✅ Plano ativado.':'Pagamento recusado.');pull();render()});return;}
-    case'resetMapa':localStorage.removeItem('mapaReserva3');usaReserva=false;toast('Mapa reposto. Abre o acompanhamento de novo.');return;
+    case'resetMapa':try{localStorage.removeItem('mapaFonte');localStorage.removeItem('mapaReserva3')}catch(e){}mapaFonte=0;toast('Mapa reposto. Abre o acompanhamento de novo.');return;
     case'tema':tema(document.documentElement.dataset.theme==='dark'?'claro':'dark');return;
     case'cupaoPara':PRESET_EMP=d.id;V={name:'cupoes'};return render();
     case'aprovarEmp':sb.rpc('aprovar_empresa',{p_id:d.id}).then(x=>{if(x.error)return toast('Erro: '+x.error.message);const e=D.users.find(q=>q.id===d.id);if(e)e.aprovada=true;toast('Empresa aprovada ✅');pull();render()});return;
